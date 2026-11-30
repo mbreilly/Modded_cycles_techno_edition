@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Modded Cycles Techno Edition: builds the modded firmware from YOUR official OS 1.13 file(s).
+"""Modded Cycles Techno Edition (VERSION below, also on the boot screen): builds the modded firmware from YOUR
+official OS 1.13 file(s).
 
     python3 patch.py model-cycles_OS1.13.syx                                                  # Model:Cycles
     python3 patch.py --machine samples model-cycles_OS1.13.syx model-samples_OS1.13.syx       # Model:Samples
@@ -27,8 +28,9 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE / "tools"))
 import for_samples  # noqa: E402
 
+VERSION = "v1.13"   # this release; also shown on the boot screen and in the web builder
 MODS = ['rel-macro-acid-t9-t8-ubsaw-606-909-smp-gran-wave-rumbl-vacf-metl2-xmod-dx-growl-atmos-empty-bias-707-midi', 'browser-scroll', 'trig-preview', 'boot-anim-te', 'multiline-browser', 'level-pan-values', 'mod-settings', 'cpu-monitor', 'track-filter-soft', 'filter-no-poli', 'usb-recover', 'lfo-polarity', 'sidechain', 'track-select', 'sidechain-project', 'machine-click', 'midi-dump', 'lfo2']
-EXPECT_MAIN_OS = "b01c48c8ce51c0a502dd5b845a0aef12fe965bf5b218d11f422cdee76a7ab3de"
+EXPECT_MAIN_OS = "4748dc70a038f6d91d1ecbbe2e344ab54400616fb6c246b9cc9d1a9c1217c866"
 OUTPUT = {"cycles": "modded-cycles-techno-edition", "samples": "modded-cycles-techno-edition_model-samples"}
 
 
@@ -48,7 +50,9 @@ def main():
     ap.add_argument("--machine", choices=tuple(OUTPUT), default="cycles", help="the machine you will flash")
     ap.add_argument("--dx-bank", help="a DX7 32-voice bank (.syx) for the DX machine")
     ap.add_argument("-o", "--output", help="output file")
+    ap.add_argument("--version", action="version", version=f"Modded Cycles Techno Edition {VERSION}")
     a = ap.parse_args()
+    print(f"Modded Cycles Techno Edition {VERSION}")
 
     files = [pathlib.Path(f).expanduser() for f in a.files]
     bank = pathlib.Path(a.dx_bank).expanduser() if a.dx_bank else None
@@ -65,7 +69,7 @@ def main():
             return 1
         rc = build_cycles(files[0], out, bank)
         if not rc:
-            print(f"\nDone: {out}\nSend it to the Model:Cycles with Elektron Transfer (see README.md, 'Flash it').")
+            print(f"\nDone: {out} (Techno Edition {VERSION})\nSend it to the Model:Cycles with Elektron Transfer (see README.md, 'Flash it').")
         return rc
 
     raws = {}
@@ -92,7 +96,7 @@ def main():
     out.write_bytes(data)
     print(f"\nPacked for a Model:Samples: Samples container and signature, MAIN OS {main_sha[:16]}..., "
           "read back and checked.")
-    print(f"\nDone: {out}\nSend it to the Model:Samples through its startup menu over MIDI IN, or with Elektron "
+    print(f"\nDone: {out} (Techno Edition {VERSION})\nSend it to the Model:Samples through its startup menu over MIDI IN, or with Elektron "
           "Transfer while it still runs its own OS (see README.md, 'On a Model:Samples').")
     return 0
 

@@ -131,6 +131,10 @@ jobs:
         run: |
           GITHUB_REF_NAME="$TAG"
           base="${GITHUB_REF_NAME%%-*}"     # v1.0-beta -> the notes of v1.0
+          ver=$(sed -n 's/^VERSION = "\(v[^"]*\)".*/\1/p' firmware/patch.py)
+          if [ "$base" != "$ver" ]; then   # the boot screen and the web builder show VERSION
+            echo "::error::release $base but firmware/patch.py says VERSION = $ver (and the boot screen shows it)"; exit 1
+          fi
           notes=$(awk "/^## ${base}\$/{f=1;next} /^## /{f=0} f" CHANGELOG.md)
           pre=""
           if [[ "$GITHUB_REF_NAME" == *-* ]]; then
