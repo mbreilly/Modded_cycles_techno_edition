@@ -100,7 +100,9 @@ power on, release, press `TRIG 4` (OS UPGRADE): the screen shows READY TO RECEIV
 interface's port with any SysEx tool. Do not switch off during the update: sending over MIDI takes a few
 minutes, then the Cycles restarts by itself within 1–3 minutes.
 
-At power-on the new firmware shows a short logo animation and *modded cycles / techno edition*.
+At power-on the new firmware shows a short logo animation and *modded cycles / techno edition*, with the version
+you installed (*v1.13* and later) at the top right, next to the logo. The web builder shows the version it builds next
+to its title, and `python3 patch.py --version` prints it.
 
 ## On a Model:Samples
 
