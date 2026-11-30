@@ -379,9 +379,14 @@ builder does exactly the same (`tools/check_dx7bank.py` compares the two).
 
 If something doesn't work as described, please [open an issue](https://github.com/mbreilly/Modded_cycles_techno_edition/issues)
 with what you did and what happened, and I'll do my best to fix it. I'm keeping this edition focused, though, so I
-won't be taking feature requests. The good news is that everything is open source: the toolchain, the machines and
-the plug-in are all here, with a manual on how the firmware is built. If you want something different, you're very
-welcome to fork it and make your own version. I'd love to hear what you come up with!
+won't be taking feature requests.
+
+What is published here: the patcher and build toolchain, the web builder, the full source of the plug-in, and a manual
+on how the firmware is built. What is not: the source code of the added machines and of the firmware mods. They ship
+as ready-made patch files (compiled machine code and byte changes), so you can build, check and flash them, and change
+which mods you apply, but not rework the machines' DSP from this repository. If you want something different, you're
+very welcome to fork it, and the projects in the credits below are open source and a good place to start. I'd love to
+hear what you come up with!
 
 ## Credits
 
@@ -415,8 +420,8 @@ Built on the work of:
 - Everything outside `plugin/` is **MIT** ([LICENSE](LICENSE)). The third-party licenses are in
   [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) and next to the mods in `firmware/tweaks/model-cycles_OS1.13/`.
 - `plugin/` is **AGPL-3.0** ([plugin/LICENSE](plugin/LICENSE)), as required by the open-source JUCE license.
-- The tweak files contain short runs of the official OS bytes (the `old` values each change checks against your
-  file) so the patcher can refuse the wrong file; they contain no Elektron firmware image.
+- The tweak files check your file against a fingerprint (length and SHA-256) of the original bytes each change
+  replaces, so the patcher can refuse the wrong file; they contain no Elektron firmware image.
 
 Elektron, Model:Cycles, Model:Samples and Elektron Transfer are trademarks of Elektron Music Machines MAV AB. TR-606,
 TR-808, TR-909 and TB-303 are trademarks of Roland Corporation. This project is not affiliated with or endorsed by
