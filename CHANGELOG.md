@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.18
+
+- **LFO 2 DEPTH and SPEED move in small steps again.** On the LFO 2 page (press [LFO] twice), turning the DEPTH or
+  SPEED knob slowly did nothing on the way up: the value only rose when you turned fast or pushed DATA while turning
+  (turning down worked). Now each click of a slow turn moves the value by one, up and down, like on LFO 1. LFO 2 still
+  has whole steps only (LFO 1 has finer in-between values); MIDI CC 111-115, p-locks and saved sounds are unchanged.
+- The boot screen shows "v1.18".
+
+Tested in emulation (the OS's own knob code); not flashed on hardware yet. Thanks to the user who reported it.
+
 ## v1.17
 
 - **Hear a sample before you load it.** On a SAMPLER, GRANULAR or WAVETABLE track, open the browser (FUNC + MACHINES),

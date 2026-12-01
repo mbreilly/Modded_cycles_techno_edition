@@ -28,9 +28,9 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE / "tools"))
 import for_samples  # noqa: E402
 
-VERSION = "v1.17"   # this release; also shown on the boot screen and in the web builder
+VERSION = "v1.18"   # this release; also shown on the boot screen and in the web builder
 MODS = ['rel-macro-acid-t9-t8-ubsaw-606-909-smp-gran-wave-rumbl-vacf-metl2-xmod-dx-growl-atmos-empty-bias-707-midi', 'browser-scroll', 'trig-preview', 'boot-anim-te', 'multiline-browser', 'level-pan-values', 'mod-settings', 'cpu-monitor', 'track-filter-te', 'usb-recover', 'lfo-polarity', 'sidechain', 'track-select', 'sidechain-project', 'machine-click', 'midi-dump', 'lfo2-te']
-EXPECT_MAIN_OS = "2d24172a0565f83f5650098bf48799022cbc61518fa9422c4d66c57ec86a61b9"
+EXPECT_MAIN_OS = "c694b428902d5889aa94ed91ccce4ac8f7999fbd5e842b5a2528136ef8011cf1"
 OUTPUT = {"cycles": "modded-cycles-techno-edition", "samples": "modded-cycles-techno-edition_model-samples"}
 
 

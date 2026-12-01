@@ -367,9 +367,8 @@ l2_field_s:
 	movem.l	%d2-%d5/%a2, (%sp)		/* this 24(sp), id 28, valeur 32, x 36, drapeau 40 */
 	lea	24(%sp), %a2			/* a2 -> les arguments (l2_put) */
 	move.l	%d0, %d2			/* rang */
-	move.l	32(%sp), %d3
-	lsr.l	#8, %d3
-	andi.l	#0x7f, %d3			/* nouvelle valeur 0..127 */
+	jsr	l2_round			/* d3 = nouvelle valeur 0..127 */
+	move.l	%d2, %d0
 	lsl.l	#2, %d0
 	lea	enc, %a0
 	movea.l	(%a0, %d0.l), %a0
@@ -377,6 +376,43 @@ l2_field_s:
 	movem.l	(%sp), %d2-%d5/%a2
 	lea	20(%sp), %sp
 	rts
+
+	.section .text.round, "ax"
+
+/* d2 = rang, a2 -> les arguments de lfo2_set (this, id, valeur, x, drapeau) -> d3 = nouvelle valeur du champ (0..127).
+ * Détruit d0-d1/a0-a1. LFO 1 range SPD et DEP au 1/256 d'unité (mot entier) et le potard les fait avancer à petits
+ * pas (moins de 0x100) ; LFO 2 n'a que des unités (valeur >> 8). La troncature perdait chaque petit pas vers le haut :
+ * potard tourné lentement, SPD2 et DEP2 ne montaient pas (seulement vite ou avec [DATA] enfoncé ; vers le bas, la
+ * troncature descend déjà d'une unité). Pour SPD et DEP, une valeur au-dessus de l'actuelle est donc arrondie à
+ * l'unité au-dessus (un cran = une unité au moins, comme lofi_step de notes/55) ; les valeurs entières (CC, p-locks,
+ * molette) ne changent pas. MULT, WAVE, DEST : la troncature d'avant (leurs CC ne tombent pas sur des unités). */
+l2_round:
+	move.l	8(%a2), %d3
+	bpl.s	1f
+	moveq	#0, %d3
+1:	tst.l	%d2
+	beq.s	2f				/* SPD */
+	moveq	#4, %d0
+	cmp.l	%d2, %d0
+	bne.s	4f				/* pas DEP : troncature */
+2:	move.l	%d2, -(%sp)			/* l2_decode ne rend pas d2 pour DEP */
+	move.l	%d3, -(%sp)
+	move.l	(%a2), -(%sp)			/* this */
+	jsr	l2_words
+	addq.l	#4, %sp
+	jsr	l2_decode			/* d0 = valeur actuelle (0..127) */
+	move.l	(%sp)+, %d3
+	move.l	(%sp)+, %d2
+	lsl.l	#8, %d0
+	cmp.l	%d0, %d3
+	ble.s	4f
+	addi.l	#0xff, %d3			/* au-dessus : l'unité au-dessus */
+4:	lsr.l	#8, %d3
+	moveq	#0x7f, %d0
+	cmp.l	%d3, %d0
+	bcc.s	5f
+	move.l	%d0, %d3
+5:	rts
 
 	.section .text.set2, "ax"
 
