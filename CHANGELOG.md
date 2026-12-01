@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.19
+
+- **No more crash when the PAGE menu switches Mod from PTN to TRK.** Since v1.16, switching Mod to TRK stopped the
+  machine with an EXCEPTION screen (it had to be turned off and on again). The tracks now take the pattern's SCL and
+  LEN as v1.16 meant, without the crash. Nothing was saved or changed by the crash: your projects are fine.
+- The boot screen shows "v1.19".
+
+Tested in emulation (the OS's own PAGE menu and track code); not flashed on hardware yet. Thanks to the user who
+reported it with a photo of the screen.
+
 ## v1.18
 
 - **LFO 2 DEPTH and SPEED move in small steps again.** On the LFO 2 page (press [LFO] twice), turning the DEPTH or
