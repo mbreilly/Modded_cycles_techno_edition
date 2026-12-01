@@ -16,8 +16,12 @@
 /* 0x4002f832 (6 o) : jmp scl_mode au lieu de jmp 0x4000cba6, fin de la ligne Mod du menu PAGE (0x4002f7e4 : en-tête
  * du pattern actif, mode ^ 1). Même contrat que 0x4000cba6 (fonction C : 4(sp) l'en-tête, 8(sp) le nouveau mode,
  * d0-d1/a0-a1 libres, le reste gardé) : on l'appelle, puis, nouveau mode 1 (TRK) et mode lu 1 après l'appel, pour
- * chaque piste i = 0..5 (0x4000cfcc : en-tête + 112 + 88 i) : longueur (0x4000c994) -> 0x40016aec, échelle
- * (0x4000caf2) -> 0x40016bc4. Passage en PTN : rien de plus que l'OS. */
+ * chaque piste i = 0..5 (0x4000cfcc(pattern, i) = pattern + 112 + 88 i, le pattern étant l'en-tête - 44 :
+ * 0x4000d0dc rend pattern + 44, et 0x4000d05c / 0x4002f952 passent le pattern, pas l'en-tête) : longueur (0x4000c994)
+ * -> 0x40016aec, échelle (0x4000caf2) -> 0x40016bc4. Passage en PTN : rien de plus que l'OS.
+ * v1.16/v1.17 passaient l'en-tête à 0x4000cfcc : objet de piste 44 o trop loin, son « vtable » était un objet, et
+ * l'appel virtuel de 0x40016aec sautait dans une vtable (EXCEPTION V04, PC 0x400fde44, retour d'un utilisateur du
+ * 01/12/2026, notes/129 §5). */
 scl_mode:
 	movea.l	4(%sp), %a0
 	move.l	8(%sp), %d0
@@ -40,7 +44,7 @@ scl_mode:
 	bne.s	9f
 	moveq	#0, %d3
 1:	move.l	%d3, -(%sp)
-	move.l	%a2, -(%sp)
+	pea	-44(%a2)			/* le pattern (0x4000d0dc : en-tête = pattern + 44) */
 	jsr	0x4000cfcc
 	movea.l	%d0, %a3
 	move.l	%a2, (%sp)
