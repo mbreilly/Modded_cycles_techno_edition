@@ -304,7 +304,8 @@ SAMPLER, GRANULAR and WAVETABLE play your own WAV files.
 2. On the Cycles, choose SAMPLER, GRANULAR or WAVETABLE on a track. **This alone loads nothing**: the screen says
    `NO SAMPLE` and `FUNC+MACHINES: PICK`.
 3. Press `FUNC` + `MACHINES`. Your sample files are listed in the sound browser; find one and load it the way you load
-   a sound. The waveform appears.
+   a sound. The waveform appears. To hear a file before loading it, put the cursor on it and press the track's pad: it
+   plays for that note only, and the track keeps its own sample.
 4. Save the sound or the project: the track finds its sample again by name when the project opens (the screen says
    `LOADING` meanwhile, or `NOT FOUND` if the file is no longer on the Cycles).
 

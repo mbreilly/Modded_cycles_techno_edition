@@ -508,7 +508,7 @@ while the MACHINES list is open (press MACHINES again to leave), and PUNCH works
 <ul>
 <li><b>Three lines at once</b>, in a small font, so you see what comes before and after. The “&gt;” follows the cursor, the loaded sound is highlighted and folders are marked with a square. On a SAMPLER, GRANULAR or WAVETABLE track, the sample file the track plays is highlighted the same way.</li>
 <li><b>Long names scroll</b>: a selected name that is too long for the screen scrolls left, one character every 0.17 s, with a 0.5 s pause at the end. Short names stay still.</li>
-<li><b>Samples</b>: files sent with Elektron Transfer appear in the browser too. On a SAMPLER, GRANULAR or WAVETABLE track, choosing one loads it on that track (Chapter 7).</li>
+<li><b>Samples</b>: files sent with Elektron Transfer appear in the browser too. On a SAMPLER, GRANULAR or WAVETABLE track, choosing one loads it on that track (Chapter 7). With the cursor on a sample file, press the track's pad to hear it first, without loading it (Chapter 7, “Hearing a sample before you load it”).</li>
 </ul>
 
 <h2 id="c3-lp">Level and pan as numbers</h2>
@@ -935,6 +935,14 @@ in the sound browser.</p>
 <li>Press <span class="key">FUNC</span> + <span class="key">MACHINES</span> to open the sound browser. Your sample files are listed there next to the sounds. Find the sample and load it the way you load a sound. A window says <i>Sample on track N</i>, and the waveform appears on the screen.</li>
 <li>The sound is now named <b>SMP</b> followed by eight characters (the sample's fingerprint). Save the sound or the project: the name is how the Cycles finds the sample again.</li>
 </ol>
+<h3 id="c7-preview">Hearing a sample before you load it</h3>
+<p>On a SAMPLER, GRANULAR or WAVETABLE track, open the browser (<span class="key">FUNC</span> + <span class="key">MACHINES</span>) and move the cursor onto a sample file. Nothing plays by itself. Press the track's pad (or its keys in keyboard mode): you hear the file under the cursor, through the track's own sound (filter, envelope, effects), for that note only. Move to another file and press again to compare.</p>
+<ul>
+<li><b>The track does not change.</b> Its sample, sound and name stay as they were; close the browser and the next note plays the track's own sample again. To keep the file, load it as usual (step 4).</li>
+<li><b>The first press on a file can take a moment</b>: the Cycles reads it, like a load. The next presses on the same file are instant. If a track is loading its own sample at that moment, the note stays silent; press again.</li>
+<li>One file is heard at a time, up to 6.5 MB like a track's sample. The sequencer keeps playing the other tracks while you listen.</li>
+<li>On the other machines the browser works as before (the pad plays the preset under the cursor).</li>
+</ul>
 <h3>What the screen says</h3>
 <table><thead><tr><th>Screen</th><th>What it means</th><th>What to do</th></tr></thead><tbody>
 <tr><td><b>NO SAMPLE</b><br>FUNC+MACHINES: PICK</td><td>No sample was chosen on this track yet.</td><td>Step 4.</td></tr>

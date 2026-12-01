@@ -59,6 +59,7 @@ struct slot {                                        /* smp.c */
 	u32 fail;
 };
 extern struct slot smp_slot[6];
+const struct slot *smp_src(s32 t, s32 trig);        /* smp.c */
 
 #define TRACK_OF(v) (((u32)(v) - CYC_VOICE0) / CYC_VSTRIDE)
 #define AMP_ENV(v)  ((void (*)(char *))0x400a9252)(v)
@@ -228,8 +229,9 @@ void gran_render(s32 *out, char *v)
 {
 	s32 idx = TRACK_OF(v);
 	struct track *tr = &trk[idx];
-	const s16 *pcm = smp_slot[idx].pcm;
-	s32 n = smp_slot[idx].n;
+	const struct slot *sl = smp_src(idx, tr->trig);  /* the track's slot, or the preview's (notes/130) */
+	const s16 *pcm = sl->pcm;
+	s32 n = sl->n;
 	s32 acc[32], len, iv, ramp, ov, gain, k;
 	int m;
 

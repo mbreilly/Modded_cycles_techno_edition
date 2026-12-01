@@ -39,7 +39,10 @@
  *
  * Memory: one slot per track, 6.5 MiB each (71 s), at 0x44100000 + track x 0x680000 (notes/74 §3); the inode table
  * is read 64 KiB at a time into 0x42800000. A track that names a sample not yet in its slot is silent until the
- * load is done; two tracks on the same file each get a copy (from memory, not from the disk).
+ * load is done; two tracks on the same file each get a copy (from memory, not from the disk). The preview slot
+ * (smp_pv, 1/12/2026, notes/130): one more slot of the same size at 0x42980000 .. 0x43000000, under the payload, for
+ * the file under the browser's cursor; a pad note on the selected SAMPLER / GRANULAR / WAVETABLE track plays it
+ * (smp_src) without changing the track's sample.
  *
  * MIT License. Copyright (c) 2026 Modded Cycles contributors. Permission is hereby granted, free of charge, to any
  * person obtaining a copy of this software, to deal in the software without restriction, subject to including
@@ -115,6 +118,23 @@ struct track {
 };
 
 static struct track trk[6];
+
+/* the slot a note plays (1/12/2026, notes/130): the track's, or the preview slot when the note is a preview note of
+ * the browser (the event loop's hook smp_pvev wrote the sample its sound names in smp_pv_tok) and that sample is the
+ * one in the preview slot; chosen at the trig (trig != 0) and kept until the next one. Also used by gran.c, wave.c. */
+const struct slot *smp_src(s32 t, s32 trig);
+struct slot smp_pv;                                  /* the preview slot (smp_pv_load) */
+volatile u32 smp_pv_tok[6];                          /* sample named by the last note's preview sound, 0 = none */
+static u8 pv_on[6];                                  /* the note playing on track t plays the preview slot */
+
+const struct slot *smp_src(s32 t, s32 trig)
+{
+	if (trig) {
+		u32 h = smp_pv_tok[t];
+		pv_on[t] = h && h == smp_pv.hash && smp_pv.n > 0;
+	}
+	return pv_on[t] ? &smp_pv : &smp_slot[t];
+}
 
 static inline s32 clamp(s32 x, s32 lo, s32 hi) { return x < lo ? lo : (x > hi ? hi : x); }
 static inline s32 knob(s32 x) { x = clamp(x, 0, 0x7f00); return x + (x >> 7); }    /* 8.8 -> 0..32766 */
@@ -231,8 +251,9 @@ void smp_render(s32 *out, char *v)
 {
 	s32 idx = TRACK_OF(v);
 	struct track *tr = &trk[idx];
-	const s16 *pcm = smp_slot[idx].pcm;
-	s32 n = smp_slot[idx].n;
+	const struct slot *sl = smp_src(idx, tr->trig);
+	const s16 *pcm = sl->pcm;
+	s32 n = sl->n;
 	u32 inc, ii, fi;
 	s32 hold, hmask, g, ip, lo, hi, lp;
 	int m;
@@ -342,7 +363,7 @@ s32 smp_peek(s32 t, s32 *lo, s32 *hi, s32 *lp)
 	*lo = tr->lo;
 	*hi = tr->hi;
 	*lp = tr->lp;
-	return tr->play ? tr->ipos : -1;
+	return tr->play && !pv_on[t] ? tr->ipos : -1;     /* a preview note: not the track's sample (notes/130) */
 }
 
 /* ---- loading (UI task only) -------------------------------------------------------------------------------------
@@ -361,6 +382,7 @@ s32 smp_peek(s32 t, s32 *lo, s32 *hi, s32 *lp)
 #define TBL_BUF     ((u32 *)0x42800000)
 #define SLOT_BASE   0x44100000u
 #define SLOT_BYTES  0x680000u
+#define PV_BASE     0x42980000u                      /* the preview slot, up to the payload (0x43000000), notes/130 */
 #define PIECE       65536u
 
 u32 smp_sel_hash;                                    /* the file under the browser's cursor (smp_getentry) */
@@ -423,11 +445,10 @@ u32 tok_of(const char *snd)
 	return h;
 }
 
-/* 0 ok, -1 not found, -3 read error, -4 not a sample */
-static s32 smp_load(s32 t, u32 hash)
+/* 0 ok, -1 not found, -3 read error, -4 not a sample: the sample of this hash into slot s, whose memory is dst;
+ * a sample already in another slot (a track's, or the preview's, notes/130) is copied from memory. */
+static s32 load_to(struct slot *s, char *dst, u32 hash)
 {
-	struct slot *s = &smp_slot[t];
-	char *dst = (char *)(SLOT_BASE + (u32)t * SLOT_BYTES);
 	u32 blk, chunk = 0, chunks = 0, bytes, done, cnt, have, *h;
 	s32 i, found = 0;
 
@@ -435,17 +456,19 @@ static s32 smp_load(s32 t, u32 hash)
 	s->hash = 0;
 	if (!hash)
 		return -1;
-	for (i = 0; i < 6; i++)                          /* already in another track's slot: copy it */
-		if (i != t && smp_slot[i].hash == hash && smp_slot[i].n > 0) {
-			const u32 *a = (const u32 *)(SLOT_BASE + (u32)i * SLOT_BYTES);
-			u32 *b = (u32 *)dst, w = (64 + 2 * (u32)smp_slot[i].n + 3) >> 2;
+	for (i = 0; i <= 6; i++) {                       /* already in another slot (6 = the preview's): copy it */
+		const struct slot *o = i < 6 ? &smp_slot[i] : &smp_pv;
+		if (o != s && o->hash == hash && o->n > 0) {
+			const u32 *a = (const u32 *)(i < 6 ? SLOT_BASE + (u32)i * SLOT_BYTES : PV_BASE);
+			u32 *b = (u32 *)dst, w = (64 + 2 * (u32)o->n + 3) >> 2;
 			while (w--)
 				*b++ = *a++;
 			s->pcm = (const s16 *)(dst + 64);
 			s->hash = hash;
-			s->n = smp_slot[i].n;
+			s->n = o->n;
 			return 0;
 		}
+	}
 	for (blk = TABLE_BLOCK; blk < TABLE_END && !found; blk += PIECE >> 9) {
 		if (READ_BLOCKS(blk, PIECE, TBL_BUF))
 			return -3;
@@ -490,6 +513,11 @@ static s32 smp_load(s32 t, u32 hash)
 	s->hash = hash;
 	s->n = (s32)cnt;
 	return 0;
+}
+
+static s32 smp_load(s32 t, u32 hash)
+{
+	return load_to(&smp_slot[t], (char *)(SLOT_BASE + (u32)t * SLOT_BYTES), hash);
 }
 
 /* from cpu-monitor's clock (cm_led, IPL 0, UI task): an SMP track whose sound names a sample not in its slot loads
@@ -583,6 +611,85 @@ void smp_pick(u32 track)
 		d[1] = 0;
 	} else
 		put(smp_msg, r == -4 ? "Not a\nsample" : (r == -3 ? "Read\nerror" : "Sample\nnot found"));
+}
+
+/* ---- sample preview in the browser (m_reilly, 1/12/2026, asked by a Techno Edition user; notes/130) -------------------
+ * As the stock OS previews a preset: when the browser's cursor stops on a file, 0x400a63ac reads it as a preset and
+ * "arms" it (0x40081bd6, ARMED); nothing plays by itself, the next note played on the selected track's pad (or its
+ * keys in keyboard mode) plays the armed sound instead of the track's, for that note only. A sample file is not a
+ * preset (48..160 bytes), so nothing was armed. Three hooks (smp_browser.S), after the design of the Model-TG
+ * version (notes/46, hardware-tested 07/10/2026), on our own loader:
+ *   smp_pvparse (0x400a6426): on a SAMPLER / GRANULAR / WAVETABLE track, a file that is not a preset is armed as a
+ *     copy of the track's sound named after it ("SMP" + 8 hex digits, as a loaded sample);
+ *   smp_pvnote (0x4008171e): the pad's note on an armed sound that names a sample loads it into the preview slot
+ *     first (UI task, IPL 0); if it cannot (busy, read error, not a sample), the note is muted rather than playing
+ *     the track's sample;
+ *   smp_pvev (0x4005910e, audio event loop): notes which sample the note's preview sound names (smp_pv_tok), which
+ *     smp_src then plays from the preview slot.
+ * The track's sample, its sound and its name never change: opening the file still loads it (smp_pick). */
+#define ACTIVE      (*(volatile u32 *)0x40a700c4)    /* the selected track, as the OS's note code sees it */
+static char pv_src[100];                             /* the armed copy of the track's sound */
+static u32 pv_fail, pv_failp;                        /* a load that failed: its hash, on this armed sound */
+
+/* 0x400a63ac's preset reading of the file under the cursor (handle: {id, hash, size, ...}): 0 = the stock reading
+ * only (not a sample track); 1 = the stock reading first (48..160 bytes: maybe a preset), smp_pv_sound if it reads
+ * nothing; 2 = smp_pv_sound at once (not a preset) */
+s32 smp_pv_kind(const u32 *handle);
+s32 smp_pv_kind(const u32 *handle)
+{
+	char *snd = ACTIVE < 6 ? smp_sound_of((s32)ACTIVE) : 0;
+	pv_fail = 0;                                     /* armed again: a failed load may be tried again */
+	if (!snd || !IS_SMP((u8)snd[38]))
+		return 0;
+	return handle[2] - 48 <= 112 ? 1 : 2;
+}
+
+/* the sound to arm for the file: a copy of the track's sound named after the file, or 0 (nothing armed) */
+char *smp_pv_sound(const u32 *handle);
+char *smp_pv_sound(const u32 *handle)
+{
+	char *snd = ACTIVE < 6 ? smp_sound_of((s32)ACTIVE) : 0;
+	u32 h = handle[1], i;
+	if (!snd || handle[2] < 66 || !h)                /* a header of 64 bytes and one sample, at least */
+		return 0;
+	for (i = 0; i < 100; i++)
+		pv_src[i] = snd[i];
+	pv_src[4] = 'S';
+	pv_src[5] = 'M';
+	pv_src[6] = 'P';
+	for (i = 0; i < 8; i++) {
+		u32 c = h >> (28 - 4 * i) & 15;
+		pv_src[7 + i] = (char)(c < 10 ? '0' + c : 'A' + c - 10);
+	}
+	for (i = 15; i < 20; i++)
+		pv_src[i] = 0;
+	return pv_src;
+}
+
+/* the pad's note on the selected track with this armed sound (smp_pvnote checked the source, the track and that
+ * the note is sent): 1 = it plays, 0 = mute it. Loads the sample the sound names into the preview slot if needed. */
+s32 smp_pv_note(const char *armed);
+s32 smp_pv_note(const char *armed)
+{
+	u32 h = tok_of(armed), sr, t = ACTIVE;
+	s32 r;
+	if (!h || !IS_SMP((u8)armed[38]))
+		return 1;                                    /* not a sample: as before */
+	if ((smp_pv.hash == h && smp_pv.n > 0) || (t < 6 && smp_slot[t].hash == h && smp_slot[t].n > 0))
+		return 1;                                    /* in the preview slot, or the track's own sample */
+	if ((u32)armed == pv_failp && h == pv_fail)
+		return 0;                                    /* failed already on this armed sound */
+	__asm__ volatile("move.w %%sr,%0" : "=d"(sr));
+	if (sr & 0x700 || !smp_take())                   /* the loader waits for the card: IPL 0 only, and not busy */
+		return 0;
+	r = load_to(&smp_pv, (char *)PV_BASE, h);
+	smp_busy = 0;
+	if (r) {
+		pv_fail = h;
+		pv_failp = (u32)armed;
+		return 0;
+	}
+	return 1;
 }
 
 /* the browser marks the loaded sample like the MACHINES list marks the loaded machine (m_reilly, 01/11/2026, notes/107):
