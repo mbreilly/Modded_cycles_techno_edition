@@ -1,5 +1,18 @@
 # Changelog
 
+## v1.18
+
+- **Fixed: switching the PAGE menu from pattern to track mode crashed the machine.** Since v1.16, turning Mod from PTN
+  to TRK showed an `EXCEPTION V04` screen every time. The code that copies the pattern's SCL and LEN to the six tracks
+  looked for the tracks in the wrong place. It now finds them the way the OS does, and the switch works as v1.16
+  described: every track takes the pattern's SCL and LEN, and the pattern keeps playing as before. Switching back to
+  PTN is unchanged.
+- The boot screen shows "v1.18".
+
+Tested in emulation (the OS's own PAGE menu code, with the tracks where the OS keeps them; the v1.17 code crashes in
+the same test, the fix passes; sample preview checked again); not flashed on hardware yet. Thanks to the user who
+reported it with a photo of the screen.
+
 ## v1.17
 
 - **Hear a sample before you load it.** On a SAMPLER, GRANULAR or WAVETABLE track, open the browser (FUNC + MACHINES),
