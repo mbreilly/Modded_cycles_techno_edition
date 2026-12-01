@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.15
+
+- **Turing LFO waves now show on the screen.** Turning LFO WAVE past RND selected T3 … T16 and played them, but the
+  screen kept showing the RND picture. Now T3, T4, T5, T6, T7, T8, T12 and T16 are written where the wave picture goes,
+  on the LFO page and in the value window that opens while you turn the knob, on LFO 1 and LFO 2. The other shapes keep
+  their pictures. Sounds saved with a Turing wave were always right and are unchanged.
+- The boot screen shows "v1.15".
+
+Tested in emulation (the OS's own screen code draws the names); not flashed on hardware yet. Thanks to the user who
+reported it with such precise details.
+
 ## v1.14
 
 - **The firmware source is published.** `source/` holds the source of the Techno Edition firmware: the added machines

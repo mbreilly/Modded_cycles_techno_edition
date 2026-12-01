@@ -1,6 +1,6 @@
 /* Crochets du LFO Turing Machine (notes/119, turing.c), écrits par le firmware sans le Syntakt (tools/gen_machines.py,
  * TM_HOOKS). MIT License, Copyright (c) 2026 Modded Cycles contributors (voir turing.c). */
-	.globl	tm_rnd, tm_quant, tm_fmt, tm_init, tm_ready
+	.globl	tm_rnd, tm_quant, tm_fmt, tm_draw, tm_init, tm_ready
 
 	.section .text.tm_hooks, "ax"
 
@@ -94,6 +94,52 @@ tm_fmt:
 	move.l	%d0, 8(%sp)
 	jmp	0x40000e6e
 2:	jmp	0x400458dc
+
+/* Dessin de WAVE (fonction de dessin des objets d'interface du descripteur Waveform, rangée au démarrage par
+ * 0x400ded80 : move.l #0x400461c2,d1 -> move.l #tm_draw,d1). L'OS dessine WAVE par une image de 17 × 9 points, pas
+ * par le texte du formateur : 0x400461c2 prend l'image v >> 8 de la planche 0x40fe367c (7 images, 0x400af91e ;
+ * 0x40072058 borne l'index à la dernière : RND) et la pose par 0x40071da4 (toile, image, x, y, 0). Arguments : 4(sp)
+ * l'objet, 8(sp) la valeur (8.8), 12(sp) la toile, 16(sp) x, 20(sp) y (le coin de l'image). 7..14 : le nom T3..T16 en
+ * texte (0x40071a04, « %s ») à la place de l'image :
+ *   - fenêtre de valeur (0x4001d818, toujours en 0x60, 0x22) : comme l'OS y écrit une valeur sans image
+ *     (0x4001d8b8..0x4001d8d6) : grande police {0x401117e0, 0x401429ec}, mêmes x et y, drapeau 2 (centré sur x) ;
+ *   - ailleurs (la ligne WAVE de la page LFO, 0x40025d28, image en x + 7) : petite police {0x401117e0, 0x40140ab0}
+ *     (celle des valeurs de LFO Setup), centrée sur le milieu de l'image (x + 8).
+ * Le reste : l'image de l'OS (retour d'un utilisateur, 01/12/2026 : WAVE restait sur l'image de RND). */
+tm_draw:
+	move.l	8(%sp), %d0
+	asr.l	#8, %d0
+	subq.l	#7, %d0
+	moveq	#7, %d1
+	cmp.l	%d0, %d1
+	bcs.s	2f
+	link	%fp, #-8
+	move.l	#0x401117e0, %d1
+	move.l	%d1, -8(%fp)
+	lea	tm_names, %a0
+	add.l	%d0, %d0
+	add.l	%d0, %d0
+	move.l	(%a0, %d0.l), -(%sp)
+	pea	0x40124b58
+	pea	2
+	move.l	24(%fp), -(%sp)			/* y */
+	move.l	20(%fp), %d0			/* x */
+	move.l	#0x401429ec, %d1		/* fenêtre de valeur : grande police en (0x60, 0x22) */
+	cmpi.l	#0x60, %d0
+	bne.s	1f
+	movea.l	24(%fp), %a1
+	cmpa.l	#0x22, %a1
+	beq.s	3f
+1:	move.l	#0x40140ab0, %d1		/* ailleurs : petite police, centrée sur l'image */
+	addq.l	#8, %d0
+3:	move.l	%d1, -4(%fp)
+	move.l	%d0, -(%sp)
+	pea	-8(%fp)
+	move.l	16(%fp), -(%sp)
+	jsr	0x40071a04
+	unlk	%fp
+	rts
+2:	jmp	0x400461c2
 
 	.section .data.tm, "aw"
 	.balign	4
