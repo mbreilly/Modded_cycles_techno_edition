@@ -331,9 +331,7 @@ inline juce::String dialText (const Def& d, int value, int machine = 0)
         // A knob's list is stepped by the device (value = index); an extra's spans 0-127, as the firmware reads it
         int i = value;
         if (machineSlot (d) >= 10)
-            i = juce::String (modded::machines[juce::jlimit (0, modded::numMachines - 1, machine)].name) == "NOISE"
-                  ? (value <= 0 ? 0 : value <= 42 ? 1 : value <= 85 ? 2 : 3)   // AUT, then RATE / FOLD / CRUSH thirds
-                  : value * list.size() >> 7;                                    // e.g. CLSTR Mode: value x 9 >> 7
+            i = value * list.size() >> 7;                                        // an extra's list: value x size >> 7
         return list[juce::jlimit (0, list.size() - 1, i)];
     }
     if (d.key == "scdepth")

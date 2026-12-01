@@ -383,12 +383,12 @@ If something doesn't work as described, please [open an issue](https://github.co
 with what you did and what happened, and I'll do my best to fix it. I'm keeping this edition focused, though, so I
 won't be taking feature requests.
 
-What is published here: the patcher and build toolchain, the web builder, the full source of the plug-in, and a manual
-on how the firmware is built. What is not: the source code of the added machines and of the firmware mods. They ship
-as ready-made patch files (compiled machine code and byte changes), so you can build, check and flash them, and change
-which mods you apply, but not rework the machines' DSP from this repository. If you want something different, you're
-very welcome to fork it, and the projects in the credits below are open source and a good place to start. I'd love to
-hear what you come up with!
+What is published here: the patcher and build toolchain, the web builder, the full source of the plug-in, a manual on
+how the firmware is built, and (since v1.14) the source of the Techno Edition firmware in [`source/`](source/README.md):
+the added machines (C and assembly), the firmware mods, and the generators that compile them into the patch files.
+`source/rebuild.py` rebuilds every patch file from your own OS file and checks it against the ones the patcher uses.
+If you want something different, you're very welcome to fork it and rework the machines. I'd love to hear what you
+come up with!
 
 ## Credits
 

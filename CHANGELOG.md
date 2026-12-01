@@ -1,5 +1,21 @@
 # Changelog
 
+## v1.14
+
+- **The firmware source is published.** `source/` holds the source of the Techno Edition firmware: the added machines
+  (C and assembly), the firmware mods, and the generators that compile them into the patch files in `firmware/`.
+  `source/rebuild.py` rebuilds every patch file from your own `model-cycles_OS1.13.syx` and checks it against the ones
+  the patcher uses (see `source/README.md`). It contains no Elektron bytes: where a generator needs bytes of the OS,
+  it reads them from your file. Thanks to the user who asked for it.
+- The firmware is rebuilt from that source, so a few things change inside it with no difference you can hear or see:
+  Filter Type still goes OFF, LP, HP, BP, LP24, HP24, now as one mod (`track-filter-te`); LFO 2 becomes `lfo2-te`
+  on top of it; and the drum machines (606, 707, 808, 909, 909BD,
+  808BD) drop code that this edition never used. Their sound is unchanged, sample for sample.
+- The boot screen shows "v1.14".
+
+Tested in emulation (the drums sample for sample before and after, the filter against its model, the boot screen pixel
+for pixel); not flashed on hardware yet.
+
 ## v1.13
 
 - **The version on the machine.** The boot screen now writes the Techno Edition version ("v1.13") at the top right,

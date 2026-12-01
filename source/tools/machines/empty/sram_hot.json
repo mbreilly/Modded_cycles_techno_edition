@@ -1,0 +1,171 @@
+{
+ "909BD": [
+  "md/t9_render",
+  "md/t9.c:fx_render",
+  "md/t9_bd_render",
+  "md/t9.c:declick",
+  "md/t9_cycles.c:update",
+  "md/t9.c:lg",
+  "md/t9_init",
+  "md/t9_update",
+  "md/t9.c:pow2",
+  "md/t9.c:bd_update",
+  "md/t9_bd_update",
+  "md/t9.c:fx_update.isra.0",
+  "md/t9.c:inc_of",
+  "md/t9.c:kexpo",
+  "md/t9.c:kexp",
+  "md/t9.c:ratio",
+  "md/t9.c:xmul",
+  "md/t9.c:kscale"
+ ],
+ "808BD": [
+  "md/tr808_render32",
+  "md/tr808.c:update",
+  "md/tr808.c:exp2q16",
+  "md/tr808_bd_update"
+ ],
+ "RUMBL": [
+  "hi/rumbl_render",
+  "hi/rumbl_update"
+ ],
+ "909": [
+  "hi/t606.c:track_render",
+  "md/t9_render",
+  "hi/t606.c:xdrive_block",
+  "md/t9_perc_render",
+  "md/t9.c:fx_render",
+  "hi/t909_update",
+  "md/t9_perc_update",
+  "hi/t606.c:track_update",
+  "hi/t606.c:metal_tune",
+  "md/t9_init",
+  "hi/t606.c:svf_set",
+  "hi/t606.c:exp2q16",
+  "md/t9_update",
+  "md/t9.c:declick",
+  "hi/t606.c:tune_oct",
+  "hi/t909_render",
+  "hi/t606.c:decay_k",
+  "md/t9.c:lg",
+  "md/t9.c:pow2",
+  "md/t9.c:tom_update",
+  "md/t9.c:fx_update.isra.0",
+  "md/t9.c:tom_drive.isra.0",
+  "md/t9.c:ratio",
+  "md/t9.c:kexpo",
+  "md/t9.c:recip28",
+  "md/t9.c:kexp",
+  "md/t9.c:inc_of",
+  "md/t9.c:kscale"
+ ],
+ "606": [
+  "hi/t606.c:track_render",
+  "hi/t606.c:xdrive_block",
+  "hi/t606.c:xgain_block",
+  "hi/t606.c:track_update",
+  "hi/t606.c:metal_tune",
+  "hi/t606.c:exp2q16",
+  "hi/t606.c:svf_set",
+  "hi/t606_update",
+  "hi/t606.c:tune_oct",
+  "hi/t606.c:decay_k",
+  "hi/t606_render"
+ ],
+ "808": [
+  "md/tr808.c:cy_render.isra.0",
+  "md/tr808.c:hh_render.isra.0",
+  "md/tr808.c:xdrive_block",
+  "md/tr808_mt_update",
+  "md/tr808.c:exp2q16",
+  "md/tr808.c:metal_tune",
+  "md/tr808.c:cy_set",
+  "md/tr808.c:lin_rate",
+  "md/tr808.c:hh_set",
+  "md/tr808_mt_render"
+ ],
+ "METL2": [
+  "hi/metal2_render",
+  "hi/metal2_update"
+ ],
+ "ACID": [
+  "acid/acid_render",
+  "acid/acid_update"
+ ],
+ "GROWL": [
+  "hi/growl_render",
+  "hi/growl.c:saw_add2.constprop.0",
+  "hi/growl.c:saw_add.constprop.0",
+  "hi/growl.c:inc_of",
+  "hi/growl_update"
+ ],
+ "MACRO": [
+  "macro/macro_render",
+  "macro/_ZN6braids17DigitalOscillator16RenderStruckDrumEPKhPsj",
+  "macro/_ZN6braids17DigitalOscillator23RenderDigitalModulationEPKhPsj",
+  "macro/_ZN6braids16AnalogOscillator10RenderCSawEPKhPsPhj",
+  "macro/_ZN6braids17DigitalOscillator16RenderFeedbackFmEPKhPsj",
+  "macro/_ZN6braids17DigitalOscillator8RenderFmEPKhPsj",
+  "macro/_ZN6braids17DigitalOscillator13RenderWaveMapEPKhPsj",
+  "macro/macro_update",
+  "macro/_ZN6braids17DigitalOscillator6RenderEPKhPsj",
+  "macro/_ZN6braids17DigitalOscillator12ComputeDelayEs",
+  "macro/_ZN6braids17DigitalOscillator18RenderClockedNoiseEPKhPsj",
+  "macro/_ZN6braids15MacroOscillator10RenderCSawEPKhPsj",
+  "macro/memmove",
+  "macro/_ZN6braids15MacroOscillator6RenderEPKhPsj",
+  "macro/_ZN6braids15MacroOscillator13RenderDigitalEPKhPsj",
+  "macro/_ZN6braids16AnalogOscillator6RenderEPKhPsPhj",
+  "macro/memset"
+ ],
+ "VACF": [
+  "hi/vacf_render",
+  "hi/vacf.c:saw",
+  "hi/vacf_update",
+  "hi/vacf.c:osc_add",
+  "hi/vacf.c:svf_coef"
+ ],
+ "UBSAW": [
+  "hi/ubersaw.c:saw_add2",
+  "hi/ubersaw_render",
+  "hi/ubersaw.c:saw_add",
+  "hi/ubersaw.c:inc_of",
+  "hi/ubersaw_update"
+ ],
+ "XMOD": [
+  "hi/xmod_render",
+  "hi/xmod.c:fill1",
+  "hi/xmod.c:filla",
+  "hi/xmod.c:fillw",
+  "hi/xmod_update"
+ ],
+ "DX": [
+  "hi/dx_render",
+  "hi/dx_update"
+ ],
+ "ATMOS": [
+  "hi/atmos.c:plate.constprop.0",
+  "hi/atmos_render",
+  "hi/atmos.c:pair_add",
+  "hi/atmos_update",
+  "hi/atmos.c:walk"
+ ],
+ "SMP": [
+  "hi/smp_render",
+  "hi/smp_update"
+ ],
+ "GRAN": [
+  "hi/gran_render",
+  "hi/gran_update"
+ ],
+ "WAVE": [
+  "hi/wave_render",
+  "hi/wave_update",
+  "hi/wave.c:step_of"
+ ],
+ "BIAS": [
+  "hi/bias_render",
+  "hi/bias_update",
+  "hi/bias.c:bias_exp2p"
+ ]
+}
