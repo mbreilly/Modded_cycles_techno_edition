@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.16
+
+- **Track mode keeps the pattern's scale and length.** In the PAGE menu, switching Mod from PTN to TRK used to leave
+  every track at its own SCL (x1 if you had never set it), so the pattern suddenly played at another speed. Now, when
+  you switch to TRK, all six tracks take the pattern's SCL and LEN, and the pattern keeps playing exactly as before; you
+  can then change each track on its own. Switching back to PTN works as before. If you had already set different
+  values per track the last time this pattern was in TRK, the switch replaces them with the pattern's.
+- The boot screen shows "v1.16".
+
+Tested in emulation (the OS's own PAGE menu code); not flashed on hardware yet. Thanks to the user who reported it.
+
 ## v1.15
 
 - **Turing LFO waves now show on the screen.** Turning LFO WAVE past RND selected T3 … T16 and played them, but the
