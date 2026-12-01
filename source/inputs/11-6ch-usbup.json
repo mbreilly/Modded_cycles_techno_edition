@@ -1,0 +1,170 @@
+{
+ "id": "6ch-usbup",
+ "order": 11,
+ "name": "Sortie multipiste 6 canaux, upgrade USB conserve",
+ "description": [
+  "Meme sortie 6 canaux que 6ch-multiout, stubs loges dans la cave",
+  "0x4015c044 au lieu des descripteurs USB CDC et MIDI seule (notes/13).",
+  "Cette cave est le masque 0xFF d'un sprite : le sprite est redirige vers un masque",
+  "identique (meme rendu), voir tools/sprites.py et notes/14.",
+  "Descripteurs et table des modes USB restent d'origine : CONFIG > UPGRADE par USB fonctionne.",
+  "Flux USB robuste (notes/35) : chaque bloc part au debut de l'interruption suivante, a heure fixe,",
+  "au lieu de juste apres son calcul ; file alignee au demarrage ; ring de 9 cases au lieu de 8 ;",
+  "copie des 6 pistes deroulee (memes octets). Preuve : tools/emu/test_usb_in.py.",
+  "Boucle des voix : division des pistes par 2 plus courte (tools/voice_loop.py, notes/36), memes valeurs.",
+  "Genere par tools/relocate_6ch.py depuis 6ch-multiout (decalage des stubs : -0x3f020)."
+ ],
+ "device": "Model:Cycles",
+ "os": "1.13",
+ "section": 3,
+ "conflicts": [
+  "6ch-multiout"
+ ],
+ "writes": [
+  {
+   "off": 8507,
+   "new": "0420",
+   "old_len": 2,
+   "old_sha256": "50dfa982173c3e8402a85c4e2acd23ffca7ccfef6c32909d005c3cf15f4d7703"
+  },
+  {
+   "off": 8548,
+   "new": "9de821",
+   "old_len": 3,
+   "old_sha256": "eb37159058be8da6ef572130586bf2df0312b1d06f3897f245dc74dec05be986"
+  },
+  {
+   "off": 9139,
+   "new": "0824",
+   "old_len": 2,
+   "old_sha256": "60e73c1daaecab883ed0edfad55eb8dd080a9f16e8f281389db2bbdf39aca311"
+  },
+  {
+   "off": 9171,
+   "new": "90c4fc00a8",
+   "old_len": 5,
+   "old_sha256": "36ab23aece0193afcc62e6b2a2222b73efb6111f3474e2ed16f3eac01d052ad9"
+  },
+  {
+   "off": 9192,
+   "new": "4ef94015c1164e714e714e714e714e714e714e714e714a",
+   "old_len": 23,
+   "old_sha256": "ff5c4b9b5d0196a2afdb3ddd2f9a2ae0e556546339bb446770605fb8795f73c0"
+  },
+  {
+   "off": 9247,
+   "new": "08b2",
+   "old_len": 2,
+   "old_sha256": "0b078d6f7d02bb86a249cfb76cda39b3f8b444416df02afcbaaa60675f74adc2"
+  },
+  {
+   "off": 9657,
+   "new": "0820",
+   "old_len": 2,
+   "old_sha256": "50dfa982173c3e8402a85c4e2acd23ffca7ccfef6c32909d005c3cf15f4d7703"
+  },
+  {
+   "off": 9682,
+   "new": "c2fc00a84e71",
+   "old_len": 6,
+   "old_sha256": "d242548d97b30284d666f1955dd3dede332f0b1bbb3e993d3bf03dbb03950e32"
+  },
+  {
+   "off": 9700,
+   "new": "4ef94015c2244e714e7120",
+   "old_len": 11,
+   "old_sha256": "702164f6eae1413b97a3820e3ecdfe0d43131bf33735bfaa904a3e02eeeee8ab"
+  },
+  {
+   "off": 9734,
+   "new": "4ef94015c1c04e714e714e714e714e714e714e714e714e712f",
+   "old_len": 25,
+   "old_sha256": "1642ba5b6bfae4db15ca4cd8791d39b0266051313e53d09f6fe706e37a7ec256"
+  },
+  {
+   "off": 9794,
+   "new": "4ef94015c1624e714e7143",
+   "old_len": 11,
+   "old_sha256": "c2dd6dbfbf8621dc693d951b7d48bbafc23c3002a3dc5f9578050d4118375f88"
+  },
+  {
+   "off": 10475,
+   "new": "a800",
+   "old_len": 2,
+   "old_sha256": "0c59629d81806b2b169bcd633f8a9cb7da43a8d692dbc95bc201d0f5cf5e08d5"
+  },
+  {
+   "off": 362656,
+   "new": "4eb94015c23c",
+   "old_len": 6,
+   "old_sha256": "2d5c036095404da53503812386216abbcc38b98b809fc6197ee476c16dc9a521"
+  },
+  {
+   "off": 364434,
+   "new": "4eb94015c2d6",
+   "old_len": 6,
+   "old_sha256": "a1e225dd424e1770183a9c101d231fc3bb533f68d2f394f5620a201e5852ef8c"
+  },
+  {
+   "off": 364494,
+   "new": "4eb94015c2d6",
+   "old_len": 6,
+   "old_sha256": "a1e225dd424e1770183a9c101d231fc3bb533f68d2f394f5620a201e5852ef8c"
+  },
+  {
+   "off": 686634,
+   "new": "41e900802211e28122c1b3c866f6",
+   "old_len": 14,
+   "old_sha256": "19f827bc44bd06c264cc81ec1b21042e64619b977384dc652a19a2127ad09be5"
+  },
+  {
+   "off": 745524,
+   "new": "40154ae4",
+   "old_len": 4,
+   "old_sha256": "7666348aeea82384eb532083ce3dbe3d3a8800b84b88e2ab65b490fb865c2790"
+  },
+  {
+   "off": 1424662,
+   "old": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+   "new": "4e71203c009000802540000424bcdead00017212e789254100204ef9400027fe"
+  },
+  {
+   "off": 1424738,
+   "old": "ffffffffffffffffffffffffffffffffffffffffffffffffffff",
+   "new": "4e71204020042200e988e789d0812800484442444ef940002a4c"
+  },
+  {
+   "off": 1424832,
+   "old": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+   "new": "4fefffe448d707552241e2886f44781f2c0341f980001858cc8445f06c00241202c222c2242a008002c222c2242a010002c222c2242a018002c222c2242a020002c222c2242a028002c222c2528653806ec64cd707554fef001c4ef940002a26"
+  },
+  {
+   "off": 1424932,
+   "old": "ffffffffffffffffffffffffffffffffffffffffffff",
+   "new": "2200e988e789d0812239404a05e8d2804ef9400029ee"
+  },
+  {
+   "off": 1424956,
+   "old": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+   "new": "a93c000000202f0a45f94015c2fc4aaa000467404ab9404a062c670c4ab9404a06446704610000322f2a00042f1242aa00044eb940002912508f4aaa000c67142f2a000c2f2a000842aa000c4eb940002912508f245f4e7541f980008007721f70000810000767025c8041e8004053816af073b9400029b95281c2fc000304810000001090816a027000721fb0816f02200123c0404a06204e7541f94015c2fc4aa80004670850884aa80004660c20af0004216f000800044e754ef94000291200000000000000000000000000000000"
+  },
+  {
+   "off": 1683194,
+   "new": "0600",
+   "old_len": 2,
+   "old_sha256": "99be5efb88ca2013bd8e4eb035fd42d5245468fe9afa70d8ba9c1c419a48c4e8"
+  },
+  {
+   "off": 1683335,
+   "new": "0600",
+   "old_len": 2,
+   "old_sha256": "99be5efb88ca2013bd8e4eb035fd42d5245468fe9afa70d8ba9c1c419a48c4e8"
+  },
+  {
+   "off": 1683351,
+   "new": "a800",
+   "old_len": 2,
+   "old_sha256": "0c59629d81806b2b169bcd633f8a9cb7da43a8d692dbc95bc201d0f5cf5e08d5"
+  }
+ ]
+}

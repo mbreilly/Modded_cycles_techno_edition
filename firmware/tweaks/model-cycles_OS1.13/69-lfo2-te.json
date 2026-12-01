@@ -1,5 +1,5 @@
 {
- "id": "lfo2",
+ "id": "lfo2-te",
  "order": 69,
  "name": "LFO 2 : un deuxième LFO par piste (deuxième appui sur [LFO])",
  "description": [
@@ -9,13 +9,13 @@
   "Sur la même destination que LFO 1, les deux s'ajoutent. LFO 2 n'est pas calculé quand aucune piste ne lui donne de destination.",
   "Code et données : 1691 o dans 7 masques de sprites 34x34 (0x4016f8c8, 0x40173848, 0x401780a8, 0x401784e8, 0x401835b8, 0x40184df8, 0x40185308) ; mémoire de travail 0x4233f000..0x4233f31a (au-dessus du BSS). Généré par tools/gen_lfo2.py, notes/120.",
   "MIDI : CC 111 SPD2, 112 MULT2, 113 WAVE2, 114 DEST2 (le k visé, 0 = aucune), 115 DEP2 sur le canal de la piste (descripteurs 9..13), reçus, envoyés quand on les change sur la page LFO 2, renvoyés par GET.",
-  "Par-dessus track-filter-soft (get/set enveloppés) ; pas avec lfo-plus (mêmes masques)."
+  "Par-dessus track-filter-te (get/set enveloppés) ; pas avec lfo-plus (mêmes masques)."
  ],
  "device": "Model:Cycles",
  "os": "1.13",
  "section": 3,
  "requires": [
-  "track-filter-soft"
+  "track-filter-te"
  ],
  "symbols": {
   "lfo2_audio": "0x40184df8",
