@@ -1,5 +1,17 @@
 # Changelog
 
+## v1.17
+
+- **Hear a sample before you load it.** On a SAMPLER, GRANULAR or WAVETABLE track, open the browser (FUNC + MACHINES),
+  move the cursor onto a sample file and press the track's pad: you hear that file through the track's sound, for that
+  note only. The track's sample, sound and name do not change; close the browser and the track plays its own sample
+  again. The first press on a file can take a moment while it is read; the next ones are instant. Load the file as
+  usual to keep it. See "Hearing a sample before you load it" in the manual (Chapter 7).
+- The boot screen shows "v1.17".
+
+Tested in emulation (the OS's own browser, pad and voice code); not flashed on hardware yet. Thanks to the user who
+suggested it.
+
 ## v1.16
 
 - **Track mode keeps the pattern's scale and length.** In the PAGE menu, switching Mod from PTN to TRK used to leave

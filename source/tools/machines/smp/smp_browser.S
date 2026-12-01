@@ -10,6 +10,16 @@
  *     smp_bmark : sur une piste SAMPLER, GRANULAR ou WAVETABLE, le fichier de l'échantillon de la piste est le « son
  *     chargé » (d7) du navigateur, que l'OS (ou le navigateur multiligne) inverse autour de son nom, comme la machine
  *     chargée dans la liste MACHINES (notes/107) ; ailleurs, l'OS décide comme avant.
+ * Écoute des samples dans le navigateur (m_reilly, 01/12/2026, notes/130 ; d'après la version Model-TG de notes/46, dont
+ * ces trois accroches reprennent la place et la forme, sur notre chargeur) :
+ *   - 0x400a6426 : jsr 0x400a3052 (lecture du preset sous le curseur, dans 0x400a63ac) -> jsr smp_pvparse : sur une
+ *     piste SAMPLER, GRANULAR ou WAVETABLE, un fichier qui n'est pas un preset est désigné pour l'écoute comme une
+ *     copie du son de la piste nommée « SMP » + empreinte (smp_pv_kind, smp_pv_sound) ;
+ *   - 0x4008171e : link.w fp,#-104 ; moveq #127,d0 (entrée de la note jouée) -> jmp smp_pvnote : le pad de la piste
+ *     active sur un son désigné qui nomme un sample le charge d'abord dans la case d'écoute (smp_pv_note), ou se tait ;
+ *   - 0x4005910e : tst.l 48(a2) ; beq.s ; move.l d2,d0 (boucle des événements de l'interruption audio) -> jsr
+ *     smp_pvev ; bra.s 0x40059120 : l'effacement d'origine, plus le sample que nomme le son d'écoute de la note
+ *     (smp_pv_tok), que smp_src fait jouer depuis la case d'écoute.
  * Plus smp_tick_vec, juste avant st_cfg (smp_transfer.S) : le moniteur de charge (cm_led) y trouve smp_tick.
  *
  * Repris de Model-TG (TinyGregAudio, MIT, commit 70b39dd, src/model_tg.s : getentry_hook, preset_fail_hook), le code
@@ -27,7 +37,7 @@
  *   CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
  *   IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE. */
 
-	.globl	smp_getentry, smp_parse, smp_bmark, smp_entry_hash
+	.globl	smp_getentry, smp_parse, smp_bmark, smp_entry_hash, smp_pvparse, smp_pvnote, smp_pvev
 	.text
 
 /* getEntry, puis : un handle valable {id, empreinte, taille, ...} -> smp_sel_hash. d0 (le handle) et a0 rendus. */
@@ -111,3 +121,100 @@ smp_entry_hash:
 	move.l	-12(%fp), %d0
 1:	unlk	%fp
 	rts
+
+/* ---- écoute des samples (notes/130) ---------------------------------------------------------------------------- */
+#define ACTIVE	0x40a700c4		/* piste active, celle des notes d'écoute (0x40081760) */
+#define ARMED	0x40fb5a04		/* son désigné pour l'écoute, ou 0 */
+#define PARSE	0x400a3052		/* lit un preset : (a0 = &résultat, &handle) */
+
+/* 0x400a6426, dans 0x400a63ac : à la place de jsr 0x400a3052. Entrée : a0 = &résultat (fp-24 : son, compteur),
+ * 4(sp) = &handle {id, empreinte, taille, ...}. Sortie comme l'original : le résultat rempli, d0 = a0 = &résultat,
+ * d2-d7/a2-a6 gardés. Un compteur nul est sans danger (0x400cf23c ne fait rien sur un compteur nul, notes/46 §5.2). */
+smp_pvparse:
+	lea	-8(%sp), %sp
+	movem.l	%d2/%a2, (%sp)
+	movea.l	%a0, %a2		/* &résultat */
+	move.l	12(%sp), -(%sp)		/* &handle */
+	jsr	smp_pv_kind
+	addq.l	#4, %sp
+	move.l	%d0, %d2
+	beq.s	.Lorig_out		/* pas une piste d'échantillon : l'original */
+	subq.l	#1, %d2
+	bne.s	.Lsample		/* pas un preset (taille hors de 48..160 o) */
+	bsr.s	.Lorig
+	tst.l	(%a2)
+	bne.s	.Lout			/* un preset : son écoute d'origine */
+.Lsample:
+	move.l	12(%sp), -(%sp)
+	jsr	smp_pv_sound		/* une copie du son de la piste nommée d'après le fichier, ou 0 */
+	addq.l	#4, %sp
+	move.l	%d0, (%a2)
+	clr.l	4(%a2)
+	bra.s	.Lout
+.Lorig_out:
+	bsr.s	.Lorig
+.Lout:
+	move.l	%a2, %d0
+	movea.l	%a2, %a0
+	movem.l	(%sp), %d2/%a2
+	lea	8(%sp), %sp
+	rts
+/* l'original : 0x400a3052(a0 = &résultat, &handle). Pile : retour d'ici, 8 o gardés, retour de smp_pvparse, &handle */
+.Lorig:
+	move.l	16(%sp), -(%sp)
+	movea.l	%a2, %a0
+	jsr	PARSE
+	addq.l	#4, %sp
+	rts
+
+/* 0x4008171e, entrée de la note jouée en direct (piste, note, vélocité, source, sans envoi, -1, vitesse) : jmp
+ * smp_pvnote. Le filtre de l'OS pour emporter le son désigné (0x40081760, 0x4008180e), et seulement la source 0x40
+ * (pads et touches, tâche de l'interface) ; smp_pv_note dit si la note joue (1) ou se tait (0 : « sans envoi » = 1,
+ * l'OS ne l'envoie pas au moteur audio). Puis les deux instructions recouvertes, et la suite en 0x40081724. */
+smp_pvnote:
+	move.l	ARMED, %d0
+	beq.s	.Lgo
+	moveq	#0x40, %d1
+	cmp.l	16(%sp), %d1
+	bne.s	.Lgo
+	tst.l	20(%sp)
+	bne.s	.Lgo
+	move.l	4(%sp), %d1
+	cmp.l	ACTIVE, %d1
+	bne.s	.Lgo
+	lea	-16(%sp), %sp
+	movem.l	%d0-%d1/%a0-%a1, (%sp)
+	move.l	%d0, -(%sp)
+	jsr	smp_pv_note
+	addq.l	#4, %sp
+	tst.l	%d0
+	movem.l	(%sp), %d0-%d1/%a0-%a1	/* movem ne touche pas aux codes de condition */
+	lea	16(%sp), %sp
+	bne.s	.Lgo
+	moveq	#1, %d0			/* « sans envoi » : rien ne joue, plutôt que le sample de la piste */
+	move.l	%d0, 20(%sp)
+.Lgo:
+	link.w	%fp, #-104
+	moveq	#127, %d0
+	jmp	0x40081724
+
+/* 0x4005910e, boucle des événements de l'interruption audio, pour chaque note (a2 = l'événement, +48 : son d'écoute
+ * ou 0 ; d2 = la piste ; a4 = 0x800015a0) : jsr smp_pvev ; bra.s 0x40059120. L'effacement d'origine du son de la note
+ * après une note d'écoute, puis smp_pv_tok[piste] = le sample que nomme le son d'écoute (tok_of), 0 pour une autre
+ * note. d0, d1, a0 et a1 sont libres (réécrits après 0x40059120 avant d'être lus, notes/46 §5.4) ; tok_of (C) ne
+ * touche qu'à eux. */
+smp_pvev:
+	move.l	48(%a2), %d0
+	beq.s	1f			/* pas une note d'écoute */
+	move.l	%d2, %d1
+	addi.l	#147, %d1
+	clr.l	(%a4, %d1.l*4)		/* l'effacement d'origine */
+	move.l	%d0, -(%sp)
+	jsr	tok_of
+	addq.l	#4, %sp
+1:	moveq	#6, %d1
+	cmp.l	%d1, %d2
+	bcc.s	9f			/* pistes 1 à 6 seulement */
+	lea	smp_pv_tok, %a0
+	move.l	%d0, (%a0, %d2.l*4)
+9:	rts
