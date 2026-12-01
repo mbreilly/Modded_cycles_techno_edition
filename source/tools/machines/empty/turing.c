@@ -10,7 +10,8 @@
  *  - WAVE T3..T16 : la longueur de la boucle (3 à 16 pas) ;
  *  - SPH (FUNC + LFO, ligne Sph) : la mutation, 0 = boucle figée, 127 = tout au hasard (un bit sur deux inversé) ;
  *    la phase de départ ne compte pas pour ces formes ;
- *  - SPD, MULT : un pas par cycle du LFO ; MODE autre que FREE : un trig fait aussi avancer d'un pas et repart du
+ *  - SPD, MULT : seize pas par cycle du LFO, au rythme des tirages de RND (T16 : une boucle par cycle) ;
+ *    MODE autre que FREE : un trig fait aussi avancer d'un pas et repart du
  *    début du cycle (SPD lent : un pas par trig) ; HLD, ONE, HLF : comme RND (l'OS tient la valeur) ;
  *  - DEP, DEST : comme les autres formes ; la modulation est arrondie au cran entier du paramètre (tm_quant) : sur
  *    PITCH, des demi-tons ; Pol (UNI) la rend unipolaire comme RND.
@@ -29,9 +30,10 @@ typedef int s32;
 typedef unsigned int u32;
 
 #define CYCLE    1382400000u                  /* un cycle de phase du LFO (0x40091ba4) */
+#define STEP     (CYCLE / 16)                 /* un pas : 1/16 de cycle, le rythme des tirages de RND (notes/119 §8) */
 #define F_ON     0x80000000u                  /* +12 : registre en service (sinon : nouveau tirage) */
-#define F_WRAP   0x40000000u                  /* +12 : le dernier pas vient de la fin d'un cycle */
-#define GUARD    8                            /* blocs : un trig si peu après la fin d'un cycle = le même pas */
+#define F_WRAP   0x40000000u                  /* +12 : le dernier pas vient de la fin d'une période de pas */
+#define GUARD    8                            /* blocs : un trig si peu après la fin d'une période = le même pas */
 
 static const u8 LEN[8] = { 3, 4, 5, 6, 7, 8, 12, 16 };
 
@@ -70,8 +72,8 @@ s32 tm_step(u8 *st, u32 k, s32 mode, s32 trig, s32 inc, s32 sph, s32 held)
 		acc = 0;
 	} else {
 		acc += ai;
-		if (acc >= CYCLE) {
-			acc %= CYCLE;
+		if (acc >= STEP) {
+			acc %= STEP;
 			a |= F_WRAP;
 			step = 1;
 		}

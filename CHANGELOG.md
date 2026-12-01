@@ -1,5 +1,21 @@
 # Changelog
 
+## v1.20
+
+- **Turing LFO waves now move as often as RND.** T3 … T16 took one step per LFO cycle, 16 times slower than RND. At a
+  new sound's speed (SPD 48, MULT ×1) that is one note every few seconds, so a Turing wave sounded like a fixed offset
+  ("as if no LFO were applied"). They now take 16 steps per LFO cycle, the rate at which RND picks a new value: at the
+  same SPD and MULT, a Turing wave changes as often as RND, and T16 plays its whole loop once per cycle. MODE TRG with a
+  slow SPD still gives one new note per trig. Sounds saved with a Turing wave play 16 times faster than before: to get
+  the old speed back, lower MULT by four notches (÷16).
+- Tip from the manual: on PITCH, keep DEP small (DEP 6 ≈ an octave up and down). A large DEP pushes most notes past
+  the top or bottom of the pitch range, where they all sound the same.
+- The boot screen shows "v1.20".
+
+Tested in emulation (the OS's own LFO code: 16 steps per cycle, exact loops, mutation, one step per trig; the v1.19
+PAGE fix and sample preview checked again); not flashed on hardware yet. Thanks to the user who described what they
+heard.
+
 ## v1.19
 
 - **No more crash when the PAGE menu switches Mod from PTN to TRK.** Since v1.16, switching Mod to TRK stopped the
