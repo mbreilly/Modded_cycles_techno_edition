@@ -28,9 +28,9 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE / "tools"))
 import for_samples  # noqa: E402
 
-VERSION = "v1.14"   # this release; also shown on the boot screen and in the web builder
-MODS = ['rel-macro-acid-t9-t8-ubsaw-606-909-smp-gran-wave-rumbl-vacf-metl2-xmod-dx-growl-atmos-empty-bias-707-midi', 'browser-scroll', 'trig-preview', 'boot-anim-te', 'multiline-browser', 'level-pan-values', 'mod-settings', 'cpu-monitor', 'track-filter-soft', 'filter-no-poli', 'usb-recover', 'lfo-polarity', 'sidechain', 'track-select', 'sidechain-project', 'machine-click', 'midi-dump', 'lfo2']
-EXPECT_MAIN_OS = "9ac9b8e0d13ce4d4bdb52e18b131098dfd2454fc1188ec25a763aee6813169b1"
+VERSION = "v1.15"   # this release; also shown on the boot screen and in the web builder
+MODS = ['rel-macro-acid-t9-t8-ubsaw-606-909-smp-gran-wave-rumbl-vacf-metl2-xmod-dx-growl-atmos-empty-bias-707-midi', 'browser-scroll', 'trig-preview', 'boot-anim-te', 'multiline-browser', 'level-pan-values', 'mod-settings', 'cpu-monitor', 'track-filter-te', 'usb-recover', 'lfo-polarity', 'sidechain', 'track-select', 'sidechain-project', 'machine-click', 'midi-dump', 'lfo2-te']
+EXPECT_MAIN_OS = "a461c57d2aa92b84720b493876874142ea71b3f91ac1e5a7bdb9f56d9217935d"
 OUTPUT = {"cycles": "modded-cycles-techno-edition", "samples": "modded-cycles-techno-edition_model-samples"}
 
 

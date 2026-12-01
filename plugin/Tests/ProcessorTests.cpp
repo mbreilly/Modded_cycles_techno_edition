@@ -75,7 +75,7 @@ int main (int argc, char** argv)
     auto& p = *pp;
 
     CHECK (cycles::allParams().size() == 6 * 50 + 4 + 3 + 11); // 50 per track: 40 + the arpeggiator's 5 + LFO 2's 5; // + master EQ low, mid, high; sidechain: source, depth, attack, hold, release, duck T1-T6
-    {   // list names: a knob's list is stepped, an extra's spans 0-127 (CLSTR Mode: value x 9 >> 7)
+    {   // list names: a knob's list is stepped, an extra's spans 0-127 (value x size >> 7)
         const auto& defs = cycles::trackDefs();
         auto def = [&] (const char* key) -> const cycles::Def& { return *std::find_if (defs.begin(), defs.end(), [&] (auto& d) { return d.key == key; }); };
         CHECK (modded::numMachines == 28 && juce::String (modded::machines[13].name) == "BIAS" && juce::String (modded::machines[14].name) == "ACID");
@@ -85,7 +85,7 @@ int main (int argc, char** argv)
         CHECK (def ("lfowave").choices.size() == 15 && def ("lfowave").choices[14] == "Turing 16");
         CHECK (cycles::toCc (def ("lfowave"), 7) == 7 && cycles::toCc (def ("lfowave"), 14) == 14);
         CHECK (juce::String (modded::machines[7].knobs[3].name) == "Accent" && juce::String (modded::machines[7].extras[0]) == "Drift"); // 808BD
-        // per-value names (notes/90): BASSLINE Wave zones, XMOD ratio steps, names only on the pure spots of a morph
+        // per-value names (notes/90): XMOD ratio steps, names only on the pure spots of a morph
         CHECK (juce::String (modded::machines[18].name) == "XMOD" && juce::String (modded::machines[6].name) == "909BD");
         CHECK (cycles::dialText (def ("shape"), 0, 18) == "0.25" && cycles::dialText (def ("shape"), 127, 18) == "7");
         // a new plugin starts with EMPTY on every track, like a new kit on the modded firmware
