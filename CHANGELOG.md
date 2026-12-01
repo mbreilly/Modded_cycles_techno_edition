@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.13
+
+- **The version on the machine.** The boot screen now writes the Techno Edition version ("v1.13") at the top right,
+  next to the logo, after "modded cycles / techno edition". Nothing else on the machine changes.
+- The web builder shows the version it builds next to its title and in its "Done" message; `patch.py` prints it, and
+  `patch.py --version` gives it.
+- Manual: twentieth edition (the boot screen, with a picture).
+
+Tested in emulation (the OS's own boot task draws the new screen, pixel for pixel as expected); not flashed on hardware
+yet. Thanks to the user who asked for it.
+
 ## v1.12
 
 - **SAMPLER: SLR, the sliding loop in reverse.** Turn SWEEP all the way up, past SLD: the loop of SLD mode now plays

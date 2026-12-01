@@ -4,7 +4,7 @@
   @top-left { content: "MODDED CYCLES TECHNO EDITION · OWNER'S MANUAL"; font: 600 7pt Inter; letter-spacing: .12em; color: #8a8f96; }
   @top-right { content: string(chapter); font: 600 7pt Inter; letter-spacing: .12em; color: #8a8f96; text-transform: uppercase; }
   @bottom-right { content: counter(page); font: 600 8pt Inter; color: #2e363f; }
-  @bottom-left { content: "Modded Cycles Techno Edition 1.12 · Model:Cycles OS 1.13 · Nineteenth edition, November 2026"; font: 400 7pt Inter; color: #a0a5ab; }
+  @bottom-left { content: "Modded Cycles Techno Edition 1.13 · Model:Cycles OS 1.13 · Twentieth edition, November 2026"; font: 400 7pt Inter; color: #a0a5ab; }
 }
 @page cover { margin: 0; @top-left { content: none } @top-right { content: none } @bottom-right { content: none } @bottom-left { content: none } }
 @page toc { @top-right { content: "Contents"; } }
@@ -128,7 +128,7 @@ table.mlist { page-break-inside: avoid; }
   <div class="band"></div>
   <div class="grid"><div class="sq a"></div><div class="sq"></div><div class="sq"></div><div class="sq a"></div></div>
   <div class="t">
-    <div class="kicker">OWNER'S MANUAL · NINETEENTH EDITION · FIRMWARE 1.12</div>
+    <div class="kicker">OWNER'S MANUAL · TWENTIETH EDITION · FIRMWARE 1.13</div>
     <h1>Modded Cycles Techno Edition</h1>
     <div class="sub">The guide to the 28-machine firmware for the Elektron Model:Cycles, and the Modded Cycles Techno Edition plug-in.</div>
   </div>
@@ -502,8 +502,14 @@ runs, PAGE turns the page as on the stock OS. (Trig preview is drumkilla's mod, 
 
 <h2 id="c3-boot">Boot animation</h2>
 <p>At power-on the screen shows the logo (four rounded squares popping in), then “modded cycles” and “techno edition”
-typing themselves on two lines, instead of the tile animation. The finished screen holds
+typing themselves on two lines, instead of the tile animation, and last the version of the Techno Edition you
+installed (“v1.13”) at the top right, next to the logo. The finished screen holds
 about a second longer than the stock animation. Holding FUNC at power-on still opens the startup menu.</p>
+<figure class="shot half"><img src="img/boot-screen.png" alt="Boot screen with the version at the top right">
+<figcaption>The finished boot screen of version 1.13. The version is also shown at the top of the web builder, and
+<code>python3 patch.py --version</code> prints it.</figcaption></figure>
+<p>Wherever the machine or Elektron Transfer shows the OS version, it still reads 1.13: that is the Elektron OS the
+mods are built on, and Transfer relies on it. It is a coincidence that the Techno Edition reached 1.13 too.</p>
 
 <h2 id="c3-lfo">LFO polarity</h2>
 <p>Press <span class="key">FUNC</span> + <span class="key">LFO</span> to open LFO Setup. After Rst, Fde and Sph it has
