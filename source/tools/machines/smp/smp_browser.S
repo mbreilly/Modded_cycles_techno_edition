@@ -20,6 +20,12 @@
  *   - 0x4005910e : tst.l 48(a2) ; beq.s ; move.l d2,d0 (boucle des événements de l'interruption audio) -> jsr
  *     smp_pvev ; bra.s 0x40059120 : l'effacement d'origine, plus le sample que nomme le son d'écoute de la note
  *     (smp_pv_tok), que smp_src fait jouer depuis la case d'écoute.
+ * Verrous de samples (m_reilly, 01/12/2026, notes/131 ; d'après le pool_store_hook de Model-TG, notes/46, sur notre
+ * chargeur) :
+ *   - 0x400a6816 : movea.l 80(a0),a0 ; jsr (a0) (l'enregistrement d'un preset dans le pool de sons du pattern, chemin
+ *     du trig tenu) -> jsr smp_lkstore : en échec, smp_lk_make (smp.c) met le sample en mémoire et fait enregistrer
+ *     une copie du son de la piste nommée « SMP » + empreinte ;
+ *   - 0x400a6828 : pea « Error loading\npreset » (la fenêtre d'échec de ce chemin) -> pea smp_lkmsg.
  * Plus smp_tick_vec, juste avant st_cfg (smp_transfer.S) : le moniteur de charge (cm_led) y trouve smp_tick.
  *
  * Repris de Model-TG (TinyGregAudio, MIT, commit 70b39dd, src/model_tg.s : getentry_hook, preset_fail_hook), le code
@@ -37,7 +43,7 @@
  *   CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
  *   IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE. */
 
-	.globl	smp_getentry, smp_parse, smp_bmark, smp_entry_hash, smp_pvparse, smp_pvnote, smp_pvev
+	.globl	smp_getentry, smp_parse, smp_bmark, smp_entry_hash, smp_pvparse, smp_pvnote, smp_pvev, smp_lkstore
 	.text
 
 /* getEntry, puis : un handle valable {id, empreinte, taille, ...} -> smp_sel_hash. d0 (le handle) et a0 rendus. */
@@ -217,4 +223,43 @@ smp_pvev:
 	bcc.s	9f			/* pistes 1 à 6 seulement */
 	lea	smp_pv_tok, %a0
 	move.l	%d0, (%a0, %d2.l*4)
+9:	rts
+
+/* 0x400a6816, chemin du trig tenu du navigateur (sound lock) : a0 = l'objet de browser + 628, arguments (pool, son,
+ * case) ; rend 0 si enregistré. Repris de pool_store_hook de Model-TG (MIT, voir plus haut) : l'enregistrement
+ * d'origine d'abord ; en échec, smp_lk_make(pool) : -1 = l'échec reste (smp_lkmsg dit pourquoi) ; 64 = enregistrer
+ * smp_lksnd par la même fonction ; 0..63 = cette case du pool tient déjà ce son : d4 de l'appelant (la case qu'il a
+ * réservée, lue en 0x400a687e) devient celle-là, et c'est « enregistré ». d0, d1, a0, a1 libres (fonction C). */
+smp_lkstore:
+	movea.l	80(%a0), %a0
+	move.l	%a0, smp_lk_fn
+	move.l	12(%sp), -(%sp)
+	move.l	12(%sp), -(%sp)
+	move.l	12(%sp), -(%sp)
+	jsr	(%a0)
+	lea	12(%sp), %sp
+	tst.l	%d0
+	beq.s	9f			/* un vrai preset : enregistré */
+	move.l	%d0, -(%sp)		/* la réponse d'origine ; pool en 8(sp), son 12, case 16 */
+	move.l	8(%sp), -(%sp)
+	jsr	smp_lk_make
+	addq.l	#4, %sp
+	tst.l	%d0
+	bmi.s	8f			/* l'échec d'origine */
+	moveq	#64, %d1
+	cmp.l	%d1, %d0
+	bne.s	7f			/* une case qui tient déjà ce son */
+	move.l	16(%sp), -(%sp)		/* case */
+	pea	smp_lksnd
+	move.l	16(%sp), -(%sp)		/* pool */
+	movea.l	smp_lk_fn, %a0
+	jsr	(%a0)
+	lea	12(%sp), %sp
+	addq.l	#4, %sp
+	rts
+7:	move.l	%d0, %d4		/* la case de l'appelant */
+	addq.l	#4, %sp
+	moveq	#0, %d0
+	rts
+8:	move.l	(%sp)+, %d0
 9:	rts

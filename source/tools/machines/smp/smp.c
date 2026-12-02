@@ -127,13 +127,46 @@ struct slot smp_pv;                                  /* the preview slot (smp_pv
 volatile u32 smp_pv_tok[6];                          /* sample named by the last note's preview sound, 0 = none */
 static u8 pv_on[6];                                  /* the note playing on track t plays the preview slot */
 
+/* Sample locks (m_reilly, 1/12/2026, notes/131; after Model-TG's sp_lock, notes/46, on our own loader): a step locked to
+ * a sound of the pattern's pool whose name is "SMP" + hash plays that sample. The OS records the sound of each
+ * track's last note in CUR_SNDS[t] (the event loop, 0x40058a0a, before the voices run): the kit's own track sound,
+ * or a pool sound for a sound lock. The lock pool keeps the locked samples that are in no track's slot. */
+#define CUR_SNDS    ((volatile u32 *)0x800017ec)    /* 0x800015a0 + (147 + t) x 4 */
+#define CUR_KIT     (*(volatile u32 *)0x40a78888)    /* the playing kit: track t's sound at +28 + 100 t */
+#define AUD_KIT     (*(volatile u32 *)0x800017e4)    /* the same, as the audio event loop took it */
+#define LK_MAX      32
+struct slot smp_lk[LK_MAX];                          /* the lock pool's samples (n = 0: free or loading) */
+volatile u32 smp_lk_dirty = 1;                       /* a lock names a sample not in memory: the preloader's job */
+const struct slot *smp_lk_on[6];                /* the note playing on track t plays this locked sample */
+u32 tok_of(const char *snd);
+
+static const struct slot *lk_find(s32 t)
+{
+	u32 p = CUR_SNDS[t], h;
+	const char *snd = (const char *)p;
+	s32 i;
+	if (p < 0x40000000u || p >= 0x48000000u || p == CUR_KIT + 28 + 100 * (u32)t || p == AUD_KIT + 28 + 100 * (u32)t)
+		return 0;                                    /* no sound, or the track's own: no lock */
+	if (!IS_SMP((u8)snd[38]) || !(h = tok_of(snd)) || h == smp_slot[t].hash)
+		return 0;                                    /* not a sample lock, or the track's own sample */
+	for (i = 0; i < 6; i++)                          /* in another track's slot */
+		if (smp_slot[i].hash == h && smp_slot[i].n > 0)
+			return &smp_slot[i];
+	for (i = 0; i < LK_MAX; i++)
+		if (smp_lk[i].hash == h && smp_lk[i].n > 0)
+			return &smp_lk[i];
+	smp_lk_dirty = 1;                                /* not in memory yet: the track's sample meanwhile */
+	return 0;
+}
+
 const struct slot *smp_src(s32 t, s32 trig)
 {
 	if (trig) {
 		u32 h = smp_pv_tok[t];
 		pv_on[t] = h && h == smp_pv.hash && smp_pv.n > 0;
+		smp_lk_on[t] = pv_on[t] ? 0 : lk_find(t);
 	}
-	return pv_on[t] ? &smp_pv : &smp_slot[t];
+	return pv_on[t] ? &smp_pv : (smp_lk_on[t] ? smp_lk_on[t] : &smp_slot[t]);
 }
 
 static inline s32 clamp(s32 x, s32 lo, s32 hi) { return x < lo ? lo : (x > hi ? hi : x); }
@@ -363,7 +396,7 @@ s32 smp_peek(s32 t, s32 *lo, s32 *hi, s32 *lp)
 	*lo = tr->lo;
 	*hi = tr->hi;
 	*lp = tr->lp;
-	return tr->play && !pv_on[t] ? tr->ipos : -1;     /* a preview note: not the track's sample (notes/130) */
+	return tr->play && !pv_on[t] && !smp_lk_on[t] ? tr->ipos : -1;   /* a preview or locked note: not the track's sample */
 }
 
 /* ---- loading (UI task only) -------------------------------------------------------------------------------------
@@ -445,22 +478,35 @@ u32 tok_of(const char *snd)
 	return h;
 }
 
-/* 0 ok, -1 not found, -3 read error, -4 not a sample: the sample of this hash into slot s, whose memory is dst;
- * a sample already in another slot (a track's, or the preview's, notes/130) is copied from memory. */
-static s32 load_to(struct slot *s, char *dst, u32 hash)
+/* 0 ok, -1 not found, -3 read error, -4 not a sample, -5 no room: the sample of this hash into slot s, whose memory
+ * is dst; a sample already in another slot (a track's, the preview's, notes/130, or the lock pool's, notes/131) is
+ * copied from memory. With alloc (the lock pool, s and dst = 0), the slot and its memory come from alloc(bytes) once
+ * the file's size is known (lk_alloc, which sets lk_new). */
+static s32 lk_new = -1;
+static char *lk_alloc(u32 bytes);
+
+static s32 load_at(struct slot *s, char *dst, u32 hash, int pool)
 {
 	u32 blk, chunk = 0, chunks = 0, bytes, done, cnt, have, *h;
 	s32 i, found = 0;
 
-	s->n = 0;                                        /* silent from now on, until the new sample is in */
-	s->hash = 0;
+	if (s) {
+		s->n = 0;                                    /* silent from now on, until the new sample is in */
+		s->hash = 0;
+	}
 	if (!hash)
 		return -1;
-	for (i = 0; i <= 6; i++) {                       /* already in another slot (6 = the preview's): copy it */
-		const struct slot *o = i < 6 ? &smp_slot[i] : &smp_pv;
+	for (i = 0; i < 7 + LK_MAX; i++) {              /* already in another slot (6 = the preview's): copy it */
+		const struct slot *o = i < 6 ? &smp_slot[i] : (i == 6 ? &smp_pv : &smp_lk[i - 7]);
 		if (o != s && o->hash == hash && o->n > 0) {
-			const u32 *a = (const u32 *)(i < 6 ? SLOT_BASE + (u32)i * SLOT_BYTES : PV_BASE);
-			u32 *b = (u32 *)dst, w = (64 + 2 * (u32)o->n + 3) >> 2;
+			const u32 *a = (const u32 *)((const char *)o->pcm - 64);
+			u32 *b, w = (64 + 2 * (u32)o->n + 3) >> 2;
+			if (pool) {
+				if (!(dst = lk_alloc(w << 2)))
+					return -5;
+				s = &smp_lk[lk_new];
+			}
+			b = (u32 *)dst;
 			while (w--)
 				*b++ = *a++;
 			s->pcm = (const s16 *)(dst + 64);
@@ -485,6 +531,11 @@ static s32 load_to(struct slot *s, char *dst, u32 hash)
 	if (!found || !chunks)
 		return -1;
 	bytes = chunks > SLOT_BYTES / 16384 ? SLOT_BYTES : chunks * 16384;
+	if (pool) {
+		if (!(dst = lk_alloc(bytes)))
+			return -5;
+		s = &smp_lk[lk_new];
+	}
 	blk = DATA_BASE + chunk * 32;
 	for (done = 0; done < bytes; ) {
 		u32 k = bytes - done > PIECE ? PIECE : bytes - done;
@@ -515,9 +566,179 @@ static s32 load_to(struct slot *s, char *dst, u32 hash)
 	return 0;
 }
 
+static s32 load_to(struct slot *s, char *dst, u32 hash)
+{
+	return load_at(s, dst, hash, 0);
+}
+
 static s32 smp_load(s32 t, u32 hash)
 {
 	return load_to(&smp_slot[t], (char *)(SLOT_BASE + (u32)t * SLOT_BYTES), hash);
+}
+
+/* ---- the lock pool (notes/131): free SDRAM above the six track slots, up to 1 MiB under the stack ---------------
+ * Entry i: smp_lk[i] (what the audio plays) and smp_lk_bytes[i] (its memory, 0 = free). A sample is in the pool only
+ * if no track slot holds it. lk_alloc takes the first gap that fits; with lk_evict (a lock made in the browser, or
+ * the playing pattern's preload), it frees entries no sound of the playing kit names and no note plays, one at a
+ * time, until one fits. The other patterns' preload only takes free space. */
+#define LK_BASE     0x46800000u                      /* SLOT_BASE + 6 x SLOT_BYTES */
+#define LK_END      0x47f00000u
+#define KIT_BASE    0x409c9c80u                      /* the 96 kits (Model-TG's findings, notes/46) */
+#define KIT_SIZE    7094u
+#define KIT_POOL    694u                             /* the 64 sounds of a kit's pool, 100 bytes each */
+#define LK_NFAIL    8
+u32 smp_lk_bytes[LK_MAX];                            /* memory of pool entry i, 0 = free */
+static s32 lk_evict;
+u32 smp_lk_fail[LK_NFAIL];                           /* samples a lock names that could not be read */
+static u32 lk_fn, lk_kit;
+
+static s32 lk_resident(u32 h)
+{
+	s32 i;
+	for (i = 0; i < 6; i++)
+		if (smp_slot[i].hash == h && smp_slot[i].n > 0)
+			return 1;
+	for (i = 0; i < LK_MAX; i++)
+		if (smp_lk[i].hash == h && smp_lk[i].n > 0)
+			return 1;
+	return 0;
+}
+
+static s32 kit_ok(u32 kit)
+{
+	return kit >= KIT_BASE && kit < KIT_BASE + 96 * KIT_SIZE && (kit - KIT_BASE) % KIT_SIZE == 0;
+}
+
+/* a sound of the playing kit (its 6 tracks and its pool of 64) names sample h */
+static s32 lk_named(u32 h)
+{
+	u32 kit = CUR_KIT;
+	s32 i;
+	if (!kit_ok(kit))
+		return 1;                                    /* unknown layout: keep everything */
+	for (i = 0; i < 70; i++) {
+		const char *snd = (const char *)(kit + (i < 6 ? 28 + 100 * (u32)i : KIT_POOL + 100 * (u32)(i - 6)));
+		if (IS_SMP((u8)snd[38]) && tok_of(snd) == h)
+			return 1;
+	}
+	return 0;
+}
+
+static s32 lk_playing(s32 i)
+{
+	s32 t;
+	for (t = 0; t < 6; t++)
+		if (smp_lk_on[t] == &smp_lk[i])
+			return 1;
+	return 0;
+}
+
+static void lk_free(s32 i)
+{
+	smp_lk[i].n = 0;
+	smp_lk[i].hash = 0;
+	smp_lk_bytes[i] = 0;
+}
+
+/* the first gap of need bytes in the pool, or 0 */
+static u32 lk_gap(u32 need)
+{
+	u32 at = LK_BASE;
+	s32 i, moved = 1;
+	while (moved) {
+		moved = 0;
+		for (i = 0; i < LK_MAX; i++) {
+			u32 a = (u32)smp_lk[i].pcm - 64;
+			if (smp_lk_bytes[i] && a < at + need && at < a + smp_lk_bytes[i]) {
+				at = a + smp_lk_bytes[i];
+				moved = 1;
+			}
+		}
+	}
+	return at + need <= LK_END ? at : 0;
+}
+
+static char *lk_alloc(u32 bytes)
+{
+	u32 need = (bytes + 15) & ~15u, at;
+	s32 i, e;
+	for (;;) {
+		for (e = 0; e < LK_MAX && smp_lk_bytes[e]; e++)
+			;
+		if (e < LK_MAX && (at = lk_gap(need))) {
+			smp_lk[e].n = 0;
+			smp_lk[e].hash = 0;
+			smp_lk[e].pcm = (const s16 *)(at + 64);
+			smp_lk_bytes[e] = need;
+			lk_new = e;
+			return (char *)at;
+		}
+		if (!lk_evict)
+			return 0;
+		for (i = 0; i < LK_MAX; i++)
+			if (smp_lk_bytes[i] && !lk_playing(i) && !lk_named(smp_lk[i].hash))
+				break;
+		if (i == LK_MAX)
+			return 0;
+		lk_free(i);
+	}
+}
+
+/* sample h in memory for a lock: 0 ok (already there, or loaded into the pool), else load_at's error */
+static s32 lk_load(u32 h)
+{
+	s32 r;
+	if (lk_resident(h))
+		return 0;
+	lk_new = -1;
+	r = load_at(0, 0, h, 1);
+	if (r && lk_new >= 0 && smp_lk[lk_new].n == 0)
+		lk_free(lk_new);
+	return r;
+}
+
+static s32 lk_failed(u32 h)
+{
+	s32 i;
+	for (i = 0; i < LK_NFAIL; i++)
+		if (smp_lk_fail[i] == h)
+			return 1;
+	return 0;
+}
+
+/* one sample per call (smp_tick, UI task, smp_busy held): the playing kit's locks first (evicting what it does not
+ * name), then every pattern's (free space only). 1 if a file was read. */
+s32 smp_lk_pre(void);
+s32 smp_lk_pre(void)
+{
+	u32 kit = CUR_KIT, k, h;
+	s32 i, r, pass;
+	if (kit != lk_kit) {                             /* another pattern plays: what it names may need loading */
+		lk_kit = kit;
+		smp_lk_dirty = 1;
+	}
+	if (!smp_lk_dirty || !kit_ok(kit))
+		return 0;
+	for (pass = 0; pass < 97; pass++) {
+		k = pass == 0 ? kit : KIT_BASE + (u32)(pass - 1) * KIT_SIZE;
+		for (i = 0; i < 64; i++) {
+			const char *snd = (const char *)(k + KIT_POOL + 100 * (u32)i);
+			if (!IS_SMP((u8)snd[38]) || !(h = tok_of(snd)) || lk_resident(h) || lk_failed(h))
+				continue;
+			lk_evict = pass == 0;
+			r = lk_load(h);
+			lk_evict = 0;
+			if (r == -5 && pass > 0) {
+				smp_lk_dirty = 0;                    /* full: until the pattern changes or a lock is made */
+				return 1;
+			}
+			if (r && r != -5)
+				smp_lk_fail[lk_fn++ % LK_NFAIL] = h;
+			return 1;
+		}
+	}
+	smp_lk_dirty = 0;
+	return 0;
 }
 
 /* from cpu-monitor's clock (cm_led, IPL 0, UI task): an SMP track whose sound names a sample not in its slot loads
@@ -571,6 +792,8 @@ void smp_tick(void)
 		s->fail = smp_err[t] ? h : 0;
 		break;
 	}
+	if (t == 6)
+		smp_lk_pre();                                    /* the tracks' samples first, then the locks' (notes/131) */
 	smp_busy = 0;
 }
 
@@ -611,6 +834,79 @@ void smp_pick(u32 track)
 		d[1] = 0;
 	} else
 		put(smp_msg, r == -4 ? "Not a\nsample" : (r == -3 ? "Read\nerror" : "Sample\nnot found"));
+}
+
+/* ---- sample locks in the browser (m_reilly, 1/12/2026, asked by a Techno Edition user; notes/131) ---------------------
+ * Hold a trig, FUNC + PRESET, open a file: the browser's lock path (0x400a66a0 .. 0x400a6870) finds or takes an entry
+ * of the pattern's sound pool and stores the file there as a preset through the function at +80 of the object at
+ * browser + 628, (pool, sound, entry) -> 0 ok (0x400a6816), then locks the held trigs to that entry. A sample is not
+ * a preset: "Error loading preset". smp_lkstore (smp_browser.S, after Model-TG's pool_store_hook, notes/46) runs the
+ * stock store and, when it fails, asks smp_lk_make: on a SAMPLER / GRANULAR / WAVETABLE track, the sample is put in
+ * memory (the lock pool) and the stock store is given a copy of the track's sound named after it ("SMP" + 8 hex
+ * digits); an entry already holding that very sound is reused, as the stock search (0x40015226) does for a preset. */
+#define SEL_PSEQ    ((u32 (*)(u32))0x4000eb90)
+#define SEL_TRK     ((u32 (*)(u32))0x40012412)
+#define POOL_EMPTY  ((u8 (*)(u32))0x40013ed8)       /* entry of the browser's pool object empty: != 0 */
+char smp_lkmsg[40] = "Error loading\npreset";       /* the popup of the lock path (the pea at 0x400a6828) */
+char smp_lksnd[100];                                 /* the sound smp_lkstore stores */
+u32 smp_lk_fn;                                       /* the stock store function (set by smp_lkstore) */
+
+/* -1: leave the stock failure (smp_lkmsg says why); 64: store smp_lksnd; 0..63: that pool entry holds it already */
+s32 smp_lk_make(u32 pool);
+s32 smp_lk_make(u32 pool)
+{
+	u32 proj = CUR_OBJ(), t, h = smp_sel_hash, i;
+	char *snd;
+	s32 r;
+
+	put(smp_lkmsg, STOCK_MSG);
+	if (!proj || !h)
+		return -1;
+	t = SEL_TRK(SEL_PSEQ(proj));
+	if (t >= 6 || !(snd = smp_sound_of((s32)t)) || !IS_SMP((u8)snd[38]))
+		return -1;
+	if (!smp_take()) {
+		put(smp_lkmsg, "Loading,\ntry again");
+		return -1;
+	}
+	for (i = 0; i < LK_NFAIL; i++)                   /* asked for again: a new chance */
+		if (smp_lk_fail[i] == h)
+			smp_lk_fail[i] = 0;
+	lk_evict = 1;
+	r = lk_load(h);
+	lk_evict = 0;
+	smp_lk_dirty = 1;                                /* a new lock: room may have been made, preload again */
+	smp_busy = 0;
+	if (r) {
+		put(smp_lkmsg, r == -5 ? "Lock memory\nfull" : (r == -4 ? "Not a\nsample" : (r == -3 ? "Read\nerror"
+		    : "Sample\nnot found")));
+		return -1;
+	}
+	for (i = 0; i < 100; i++)
+		smp_lksnd[i] = snd[i];
+	smp_lksnd[4] = 'S';
+	smp_lksnd[5] = 'M';
+	smp_lksnd[6] = 'P';
+	for (i = 0; i < 8; i++) {
+		u32 c = h >> (28 - 4 * i) & 15;
+		smp_lksnd[7 + i] = (char)(c < 10 ? '0' + c : 'A' + c - 10);
+	}
+	for (i = 15; i < 20; i++)
+		smp_lksnd[i] = 0;
+	for (i = 0; i < 64; i++) {                       /* the same sound in the pool already: lock to it */
+		u32 e = pool + 48 + 68 * i, k;
+		const char *o;
+		if (POOL_EMPTY(e))
+			continue;
+		o = (const char *)(*(u32 (**)(u32))(*(u32 *)e + 40))(e);
+		if (!o)
+			continue;
+		for (k = 0; k < 100 && o[k] == smp_lksnd[k]; k++)
+			;
+		if (k == 100)
+			return (s32)i;
+	}
+	return 64;
 }
 
 /* ---- sample preview in the browser (m_reilly, 1/12/2026, asked by a Techno Edition user; notes/130) -------------------
@@ -727,6 +1023,8 @@ static volatile u32 nr_pend;                         /* 1 + track, the hash in n
 static volatile u32 nr_want, nr_all;
 static u32 nr_sent[6];                               /* hash last reported for each track */
 static u8 nr_known;                                  /* bit t: nr_sent[t] is valid */
+static u32 lk_sent[6];                               /* the locked sample last reported for each track (notes/131) */
+static u8 lk_known = 0x3f;                            /* 0 = no lock is what the plug-in assumes */
 
 #define OS_APP      ((u32 (*)(void))0x400cf866)
 #define OS_MIDI     ((u32 (*)(u32))0x4000eb90)
@@ -810,6 +1108,9 @@ static void nr_report(void)
 	if (nr_all) {
 		nr_all = 0;
 		nr_known = 0;
+		for (t = 0; t < 6; t++)                      /* 1:62: the plug-in clears its locks, the set ones go again */
+			lk_sent[t] = 0;
+		lk_known = 0x3f;
 	}
 	for (t = 0; t < 6; t++) {
 		char *snd = smp_sound_of((s32)t);
@@ -821,6 +1122,20 @@ static void nr_report(void)
 			nr_known |= (u8)(1 << t);
 		}
 		return;                                      /* one track per tick, a refused send is tried again */
+	}
+	/* the sample a locked note plays on each track (notes/131), 0 = none: 1:80 = hash bits 31..18, 1:81 = bits
+	 * 17..4, 1:82 (MSB only) = bits 3..0 << 3 | track, as 1:59..1:61; sent when it changes (none = 0 is assumed at
+	 * start and after 1:62), one track per tick */
+	for (t = 0; t < 6; t++) {
+		const struct slot *l = smp_lk_on[t];
+		u32 h = l ? l->hash : 0;
+		if (lk_known >> t & 1 && lk_sent[t] == h)
+			continue;
+		if (nr_send(ch, 208, h >> 18, 1) && nr_send(ch, 209, h >> 4, 1) && nr_send(ch, 210, (h & 15) << 10 | t << 7, 0)) {
+			lk_sent[t] = h;
+			lk_known |= (u8)(1 << t);
+		}
+		return;
 	}
 }
 

@@ -114,7 +114,7 @@ juce::RangedAudioParameter* SampleView::param (const char* key) const
 // Cycles follows by its CC, and the DAW records it as automation.
 SampleView::Handle SampleView::handleAt (float x) const
 {
-    if (kindOf (knob ("machine")) != Kind::Sampler) return Handle::None;
+    if (kindOf (knob ("machine")) != Kind::Sampler || proc.getTrackLock (track) != 0) return Handle::None;   // not on a locked step
     auto wave = proc.samples.getWave (proc.getTrackSample (track));
     if (wave == nullptr || wave->numSamples <= 0) return Handle::None;
     const int n = wave->numSamples;
@@ -189,6 +189,12 @@ void SampleView::timerCallback()
         list.updateContent();
     }
     const auto h = proc.getTrackSample (track);
+    if (const auto l = proc.getTrackLock (track); l != seenLock)
+    {
+        seenLock = l;
+        list.repaint();
+        repaint();                                                  // title and waveform follow the locked step
+    }
     if (h != seenHash)
     {
         seenHash = h;
@@ -207,10 +213,11 @@ void SampleView::paintListBoxItem (int row, juce::Graphics& g, int w, int h, boo
     if (row < 0 || row >= (int) rows.size()) return;
     const auto& s = rows[(size_t) row];
     const bool onTrack = s.hash == proc.getTrackSample (track);
+    const bool locked = s.hash != 0 && s.hash == proc.getTrackLock (track);      // the locked step playing now
     if (selected) g.fillAll (LF::raised);
-    g.setColour (onTrack ? LF::accentFor (this) : LF::text);
-    g.setFont (juce::FontOptions (14.0f, onTrack ? juce::Font::bold : juce::Font::plain));
-    g.drawText (s.path.trimCharactersAtStart ("/"), 8, 0, w - 90, h, juce::Justification::centredLeft, true);
+    g.setColour (onTrack || locked ? LF::accentFor (this) : LF::text);
+    g.setFont (juce::FontOptions (14.0f, onTrack ? juce::Font::bold : locked ? juce::Font::italic : juce::Font::plain));
+    g.drawText ((locked ? "LOCK  " : "") + s.path.trimCharactersAtStart ("/"), 8, 0, w - 90, h, juce::Justification::centredLeft, true);
     g.setColour (LF::dim);
     g.drawText (lengthText (s.numSamples), w - 80, 0, 72, h, juce::Justification::centredRight);
 }
@@ -251,7 +258,9 @@ void SampleView::paint (juce::Graphics& g)
 
     const int machine = knob ("machine");
     const auto kind = kindOf (machine);
-    const auto h = proc.getTrackSample (track);
+    // a locked step playing (firmware notes/131): its sample is shown, as that is what sounds
+    const auto lock = proc.getTrackLock (track);
+    const auto h = lock != 0 ? lock : proc.getTrackSample (track);
     SampleLibrary::Sample s;
     const bool listed = proc.samples.findByHash (h, s) != nullptr;
     auto wave = proc.samples.getWave (h);
@@ -259,7 +268,7 @@ void SampleView::paint (juce::Graphics& g)
     auto title = getLocalBounds().reduced (8).removeFromTop (22);
     g.setFont (juce::FontOptions (15.0f, juce::Font::bold));
     g.setColour (LF::text);
-    g.drawText ("SAMPLE", title.removeFromLeft (80), juce::Justification::centredLeft);
+    g.drawText (lock != 0 ? "LOCKED STEP" : "SAMPLE", title.removeFromLeft (lock != 0 ? 120 : 80), juce::Justification::centredLeft);
     g.setColour (LF::accentFor (this));
     g.drawText (h == 0 ? juce::String ("none on this track") : listed ? s.path.trimCharactersAtStart ("/") : "SMP" + juce::String::toHexString ((juce::int64) h).toUpperCase(),
                 title, juce::Justification::centredLeft, true);

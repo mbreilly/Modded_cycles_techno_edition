@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.21
+
+- **Sample locks: a different sample on each step.** On a SAMPLER, GRANULAR or WAVETABLE track, holding a trig and
+  opening a sample in the browser (`FUNC` + `MACHINES`) showed "Error loading preset". Now that step plays the sample
+  you opened, while the other steps keep the track's sample; the step's p-locks apply to it. Locked samples share about
+  23 MB of memory; when it is full the window says "Lock memory full" instead of locking. The plug-in shows
+  "LOCKED STEP" and the locked waveform while such a step plays.
+- The boot screen shows "v1.21".
+
+Tested in emulation (the OS's own code); not flashed on hardware yet. Thanks to the user who asked for it.
+
 ## v1.20
 
 - **Turing LFO waves move as fast as RND.** T3 … T16 took one step per LFO cycle, while RND picks a new value 16 times

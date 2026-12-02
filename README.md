@@ -312,7 +312,13 @@ SAMPLER, GRANULAR and WAVETABLE play your own WAV files.
 On SAMPLER, hold a trig and turn COLOR (Start) or SHAPE (End): the waveform shows that trig's locked Start and End
 (`LK` on the bottom line), so you can place each step of a break by eye.
 
-One sample per track, up to about 71 seconds each. The three machines share the track's sample, so you can switch
+**Sample locks.** Each step can play its own sample: hold the trig, press `FUNC` + `MACHINES` and open a sample file.
+That step plays it, the other steps keep the track's sample, and the step's p-locks (Start, Pitch…) apply to it.
+Locked samples share about 23 MB (about 4 minutes of mono sound); when it is full, samples the pattern no longer uses
+are dropped first, otherwise the window says `Lock memory full`. To undo a lock, hold the trig and open the track's own
+sample again.
+
+One sample per track, up to about 71 seconds each, plus the locked ones. The three machines share the track's sample, so you can switch
 between them.
 
 ## MIDI
