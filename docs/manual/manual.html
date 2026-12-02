@@ -920,6 +920,17 @@ in the sound browser.</p>
 <li>One file is heard at a time, up to 6.5 MB like a track's sample. The sequencer keeps playing the other tracks while you listen.</li>
 <li>On the other machines the browser works as before (the pad plays the preset under the cursor).</li>
 </ul>
+<h3 id="c7-lock">A different sample on one step (sample locks)</h3>
+<p>Each step of a SAMPLER, GRANULAR or WAVETABLE track can play its own sample, like a sound lock on the stock Cycles. Hold the trig, press <span class="key">FUNC</span> + <span class="key">MACHINES</span>, and open a sample file the way you load one (keep holding the trig). That step now plays the new sample; the other steps keep the track's sample. The step's trig turns into a locked trig.</p>
+<ul>
+<li><b>P-locks still work.</b> Lock Start, End, Pitch, Mode and the rest on that step: they apply to the locked sample.</li>
+<li><b>The sound is copied when you lock.</b> The step keeps the track's sound as it was at that moment (filter, envelope, effects) with the new sample. Turning the track's knobs later does not change locked steps, as with any sound lock; lock the step again to take the new settings.</li>
+<li><b>Memory.</b> Locked samples share about 23 MB (about 4 minutes of mono sound) on top of the six tracks' own samples. A sample already loaded on a track is not stored twice. When the memory is full, samples the playing pattern no longer uses are dropped first; if every one is still in use, the window says <i>Lock memory full</i> and nothing is locked. Use shorter samples, or remove locks you no longer need.</li>
+<li><b>After loading a project or changing pattern</b> the Cycles reads the locked samples in the background. Until a sample is read, its step plays the track's sample (usually only the first time round).</li>
+<li>To undo a lock, hold the trig and open the track's own sample again, or remove the trig and enter it again.</li>
+<li>Other messages: <i>Sample not found</i> (the file is not on the Cycles any more), <i>Not a sample</i> / <i>Read error</i> (send the WAV again), <i>Loading, try again</i> (a track was busy loading; try again in a moment). On other machines, holding a trig and opening a preset works as before.</li>
+<li>The plug-in shows <b>LOCKED STEP</b> and the locked waveform while such a step plays.</li>
+</ul>
 <h3>What the screen says</h3>
 <table><thead><tr><th>Screen</th><th>What it means</th><th>What to do</th></tr></thead><tbody>
 <tr><td><b>NO SAMPLE</b><br>FUNC+MACHINES: PICK</td><td>No sample was chosen on this track yet.</td><td>Step 4.</td></tr>
