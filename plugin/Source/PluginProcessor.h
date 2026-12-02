@@ -140,6 +140,9 @@ public:
     SampleLibrary samples;
     /** The sample each track names on the device ("SMP" + hash), as the firmware reports it; 0 = none. */
     juce::uint32 getTrackSample (int track) const noexcept { return trackSample[(size_t) track].load(); }
+    /** The sample a locked step is playing on this track (hold a trig + open a sample on the Cycles; firmware
+        notes/131, NRPN 1:80..1:82), 0 when the track plays its own. */
+    juce::uint32 getTrackLock (int track) const noexcept { return trackLock[(size_t) track].load(); }
     /** Put a +Drive sample on a track (NRPN 1:59, 1:60, 1:61 on the FX channel); the track's machine must be one
         of the three sample machines on the device. */
     void pickSample (int track, juce::uint32 hash);
@@ -219,13 +222,14 @@ private:
     juce::uint32 projectLoadTime = 0;
     void onSampleNrpn (int number, int value, bool lsbPart); // MIDI thread: the firmware's sample report
     std::array<std::atomic<juce::uint32>, cycles::numTracks> trackSample {};
+    std::array<std::atomic<juce::uint32>, cycles::numTracks> trackLock {};   // sample of the locked step playing, 0 = none
     std::atomic<bool> trackSampleDirty { false };
     int rxNrpnMsb = -1, rxNrpnLsb = -1, rxValue = 0;     // MIDI thread: NRPN in progress on the FX channel
     std::array<std::atomic<int>, 3> rxEq { -1, -1, -1 }; // MIDI thread -> message thread: master EQ from the device
     static constexpr int numArpParams = 5;               // modded::arpParams: Arp, Oct, Chd, Gat, Lat
     static constexpr const char* arpKeys[numArpParams] = { "arp", "arpoct", "arpchd", "arpgat", "arplat" };
     std::array<std::atomic<int>, cycles::numTracks * numArpParams> rxArp {}; // MIDI -> message thread: value + 1, 0 = none
-    juce::uint32 rxHi = 0, rxMid = 0;            // CC 27 value of that pair: 0 while off, else type + 1
+    juce::uint32 rxHi = 0, rxMid = 0, rxLockHi = 0, rxLockMid = 0;            // CC 27 value of that pair: 0 while off, else type + 1
     void receiveNrpn (int lsb, int value);     // a NRPN 1:lsb from the device on the FX channel (message thread)
     void receiveArp (int track, int param, int value); // an arpeggiator setting from the device (message thread)
     std::map<int, std::vector<int>> nrpnParams; // NRPN lsb -> the parameters it carries (a mask: one per track)

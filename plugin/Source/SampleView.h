@@ -62,7 +62,7 @@ private:
     juce::TextButton loadButton { "LOAD" }, refreshButton { "REFRESH" };
     std::vector<SampleLibrary::Sample> rows;
     int seenSerial = -1;
-    juce::uint32 seenHash = 0;
+    juce::uint32 seenHash = 0, seenLock = 0;
     bool askedList = false;
     juce::Rectangle<int> waveArea, infoArea;
     Handle dragging = Handle::None;

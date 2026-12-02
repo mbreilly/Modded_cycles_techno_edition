@@ -257,6 +257,7 @@ void CyclesProcessor::pickSample (int track, juce::uint32 hash)
 
 void CyclesProcessor::requestSampleReport()
 {
+    for (auto& l : trackLock) l.store (0); // 1:62: the firmware sends the set locks again (1:80-1:82), not the empty ones
     queueNrpn (62, 0);
 }
 
@@ -333,6 +334,18 @@ void CyclesProcessor::onProjectNrpn (int number, int value)
 void CyclesProcessor::onSampleNrpn (int number, int value, bool lsbPart)
 {
     samples.fs.holdOff (3000); // the device's samples are changing (a project or kit load): read the +Drive later
+    if (number >= 80)
+    {
+        // a locked step's sample: the same layout as 1:59..1:61; no +Drive hold-off (it changes with the steps)
+        if (number == 80 && lsbPart) rxLockHi = (juce::uint32) value;
+        else if (number == 81 && lsbPart) rxLockMid = (juce::uint32) value;
+        else if (number == 82 && ! lsbPart)
+        {
+            const int m = (value >> 7) & 0x7f, t = m & 7;
+            if (t < numTracks) trackLock[(size_t) t].store (rxLockHi << 18 | rxLockMid << 4 | (juce::uint32) (m >> 3));
+        }
+        return;
+    }
     if (number == 59 && lsbPart) rxHi = (juce::uint32) value;
     else if (number == 60 && lsbPart) rxMid = (juce::uint32) value;
     else if (number == 61 && ! lsbPart)
@@ -412,6 +425,7 @@ void CyclesProcessor::requestGet()
     getStartTime = msNow();
     getState.store (getWaiting);
     queueNrpn (modded::kGetNrpnLsb, 0);
+    for (auto& l : trackLock) l.store (0); // 1:62 sends the set sample locks (1:80-1:82) again
     queueNrpn (62, 0); // the master EQ (1:63-1:65, notes/101) isn't in the GET dump: 1:62 has it sent too
 }
 
@@ -537,13 +551,15 @@ bool CyclesProcessor::isCyclesChannel (int channel) const noexcept
 //==============================================================================
 void CyclesProcessor::onDeviceMessage (const juce::MidiMessage& m)
 {
-    // The firmware's sample report: NRPN 1:59..1:61 on the FX channel (followed even with RECEIVE off)
+    // The firmware's sample report: NRPN 1:59..1:61 on the FX channel (followed even with RECEIVE off), and the
+    // sample of the locked step playing on each track, 1:80..1:82 (sample locks, firmware notes/131)
     if (m.isController() && m.getChannel() == getChannel (fxSlot))
     {
         const int cc = m.getControllerNumber(), v = m.getControllerValue();
         if (cc == 99) rxNrpnMsb = v;
         else if (cc == 98) rxNrpnLsb = v;
-        else if ((cc == 6 || cc == 38) && rxNrpnMsb == 1 && rxNrpnLsb >= 59 && rxNrpnLsb <= 61)
+        else if ((cc == 6 || cc == 38) && rxNrpnMsb == 1
+                 && ((rxNrpnLsb >= 59 && rxNrpnLsb <= 61) || (rxNrpnLsb >= 80 && rxNrpnLsb <= 82)))
         {
             rxValue = cc == 6 ? v << 7 : (rxValue & 0x3f80) | v;
             onSampleNrpn (rxNrpnLsb, rxValue, cc == 38);
