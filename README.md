@@ -267,7 +267,7 @@ project.
 
 **Turing Machine LFO.** On the LFO page, `WAVE` goes past RND to `T3` … `T16`: a random loop of 3 to 16 steps that
 repeats, for melodies made on the fly (DEST PITCH: the steps land on semitones). `FUNC` + `LFO` › `Sph` sets how much
-it changes: 0 = locked, 127 = fully random. One step per LFO cycle; with MODE on TRG and a slow speed, one step per
+it changes: 0 = locked, 127 = fully random. 16 steps per LFO cycle, as fast as RND; with MODE on TRG and a slow speed, one step per
 trig.
 
 **LFO 2.** Press `LFO` twice: a big "2" on the left, and the LFO page now sets a second LFO for the track, with its
