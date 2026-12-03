@@ -29,7 +29,7 @@ typedef unsigned int u32;
 #define CLOCK       (*(volatile u32 *)0x8000184c)                    /* blocs audio */
 #define SC_MAGIC    0x53434331                                       /* « SCC1 » */
 #ifndef SC_TAB
-#define SC_TAB      0x430f1000
+#define SC_TAB      0x430f8000
 #endif
 enum { SC_PLAY = 256, SC_IDLE = 1500 };                              /* en blocs : 0,17 s ; 1 s */
 
@@ -105,8 +105,10 @@ static void sc_load(u32 i, u32 a)
 		w[0] = v >> 16;
 		w[1] = v;
 	}
-	/* le cache de branchements peut encore prédire le code qui était à ces adresses : invalidé (BCINVA), le reste du
-	 * CACR comme l'OS l'a mis (0x40000548) ; la SRAM n'est pas dans les caches */
+	/* le cache de branchements peut encore prédire le code qui était à ces adresses : invalidé (BCINVA) ; le cache
+	 * d'instructions aussi (ICINVA, notes/107 §9) : rien dans le CACR ni les ACR de l'OS n'exclut la SRAM des lectures
+	 * d'instructions, et une ligne de l'image chassée ferait tourner l'ancien code dans la nouvelle. Le reste du CACR
+	 * comme l'OS l'a mis (0x40000548), sans DCINVA. */
 	__asm__ volatile("nop\n\tmovec %0,%%cacr\n\tnop" : : "d"(H->cacr) : "memory");
 	H->at[i] = a;
 	if (m->upd_off != ~0u)
@@ -123,7 +125,7 @@ static u32 sc_next(u32 now, const u32 *tried)
 
 	for (i = 0; i < H->n; i++) {
 		u32 s = H->m[i].size;
-		if (H->at[i] || !s || !H->last[i] || now - H->last[i] > SC_PLAY || (tried[i >> 5] >> (i & 31) & 1))
+		if (H->at[i] || !s || !H->last[i] || (s32)(now - H->last[i]) > SC_PLAY || (tried[i >> 5] >> (i & 31) & 1))
 			continue;
 		if (s < sz) {
 			sz = s;
@@ -168,12 +170,15 @@ static void sc_run(void)
 		u32 a, sz = H->m[i].size;
 		tried[i >> 5] |= 1u << (i & 31);
 		while (!(a = sc_place(sz))) {
-			u32 j, old = 0, jo = ~0u;
-			for (j = 0; j < H->n; j++)
-				if (H->at[j] && now - H->last[j] > SC_IDLE && now - H->last[j] >= old) {
-					old = now - H->last[j];
+			u32 j, jo = ~0u, t = CLOCK;
+			s32 old = 0;
+			for (j = 0; j < H->n; j++) {
+				s32 d = (s32)(t - H->last[j]);   /* signé : un render noté après la lecture de t compte comme joué */
+				if (H->at[j] && d > SC_IDLE && d >= old) {
+					old = d;
 					jo = j;
 				}
+			}
 			if (jo == ~0u)
 				break;
 			sc_drop(jo);

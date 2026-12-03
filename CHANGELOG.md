@@ -1,5 +1,17 @@
 # Changelog
 
+## v1.22
+
+- **Fewer crashes while switching sounds during play.** The added machines run from a small fast memory, swapped in and
+  out as tracks change machine. On a pattern, kit or project change during play, the firmware could swap out a
+  machine that was still playing and put another one in its place, which could stop the Model:Cycles with an
+  EXCEPTION screen. A machine that is playing now always stays in place, and the processor reloads its code after
+  every swap. Sound and CPU load are unchanged. Nothing was saved or changed by the crash: your projects are fine.
+- The boot screen shows "v1.22".
+
+Tested in emulation (the OS's own voice loop, with the swap cut by the audio at the worst moment); not flashed on
+hardware yet. Thanks to the user who sent photos of the screen.
+
 ## v1.21
 
 - **Sample locks: a different sample on each step.** On a SAMPLER, GRANULAR or WAVETABLE track, holding a trig and
