@@ -53,6 +53,13 @@
 #define RAM_WORDS   (TRACK_BYTES / 4)
 #define CLEAR_STEP  2048
 
+#ifdef MI_HOST
+extern short atmos_host_ram[];
+extern int atmos_host_play, atmos_host_mute;
+#define RAM_OF(t)   (atmos_host_ram + (t) * (TRACK_BYTES / 2))
+#define SEQ_PLAYS   (atmos_host_play == 1)
+#define MUTED(t)    ((atmos_host_mute >> (t)) & 1)
+#else
 #define RAM_OF(t)   ((s16 *)(ATMOS_RAM + (t) * TRACK_BYTES))
 /* the sequencer plays: 0x4005481a returns 0x40a78874 | 0x40a7883c, 0 stopped, 1 playing, 2 paused (notes/34) */
 #define SEQ_PLAYS   ((*(volatile s32 *)0x40a78874 | *(volatile s32 *)0x40a7883c) == 1)
@@ -68,6 +75,7 @@ static inline s32 track_muted(s32 t)
 	return d ? (s32)((*(const volatile u32 *)(d + 20) >> t) & 1) : 0;
 }
 #define MUTED(t)    track_muted(t)
+#endif
 
 #define IDLE_ENV    (1 << 16)                        /* envelope under -90 dB */
 #define QUIET_PK    (1 << 18)                        /* tail under -72 dB (half scale) */

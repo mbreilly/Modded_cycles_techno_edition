@@ -30,7 +30,12 @@
 #ifndef RUMBL_RAM
 #define RUMBL_RAM   0x44080000
 #endif
+#ifdef MI_HOST
+extern short mi_ram[];
+#define RAM_OF(t)   (mi_ram + (t) * 16384)
+#else
 #define RAM_OF(t)   ((s16 *)(RUMBL_RAM + (t) * 0x8000))
+#endif
 #define LMASK       4095
 #define QUIET       (1 << 15)                        /* block peak under -96 dB with the kick done: silent */
 #define KICK0       (28 << 16)                       /* trig note - 28 semitones: C4 -> G#1 */

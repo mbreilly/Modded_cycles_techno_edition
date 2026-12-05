@@ -24,11 +24,21 @@ typedef unsigned int u32;
 #define V32(o)      (*(s32 *)(v + (o)))
 #define P16(o)      (*(const s16 *)(p + (o)))
 
+#ifdef MI_HOST
+extern char mi_voices[];
+extern s32 mi_lut_decay[128];
+#define TRACK_OF(v) ((s32)((u32)((v) - mi_voices) / CYC_VSTRIDE))
+#define AMP_ENV(v)  ((void)(v))
+#define VCA(o, v)   ((void)(o), (void)(v))
+#define PUNCH(o, v) ((void)(o), (void)(v))
+#define LUT_DECAY   mi_lut_decay
+#else
 #define TRACK_OF(v) ((s32)(((u32)(v) - CYC_VOICE0) / CYC_VSTRIDE))
 #define AMP_ENV(v)  ((void (*)(char *))0x400a9252)(v)
 #define VCA(o, v)   ((void (*)(s32 *, char *))0x400a9430)(o, v)
 #define PUNCH(o, v) ((void (*)(s32 *, char *))0x400a967a)(o, v)
 #define LUT_DECAY   ((const s32 *)0x4011d84c)        /* DECAY -> multiplier per block (the one of TONE) */
+#endif
 
 /* a x b, Q31, floor: the EMAC in signed fractional mode (MACSR 0xa0), saturating; ACC0 left empty */
 #ifdef __mcoldfire__
