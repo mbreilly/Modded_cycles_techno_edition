@@ -29,7 +29,12 @@
 #define ATT_MAX     (16 << 16)                       /* 96 dB: silent */
 #define DC_K        2811175                          /* 2 pi 10 Hz / fs, Q31 */
 
+#ifdef MI_HOST
+static const s16 dx_vgain[6] = { 100, 100, 100, 100, 100, 100 };
+#define VGAIN       dx_vgain
+#else
 #define VGAIN       ((const s16 *)0x40fe4c90)        /* velocity gain of this block (0..127) */
+#endif
 
 struct op {
 	u32 ph, inc;

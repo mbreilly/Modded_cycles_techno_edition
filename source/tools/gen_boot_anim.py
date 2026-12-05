@@ -74,7 +74,49 @@ def select(variant=''):
     TY_LAST = max(LINE_Y)
     if TY_LAST + TROWS > H or TYPE + (len(ENDS) - 1) * RATE >= NF or min(xs) < 0:
         raise SystemExit('!! le texte ne tient pas (écran ou horaire)')
+
+def text_pixels(n):
+    x, y, out = (TX0, TY0, [])
+    for c in range(ENDS[n - 1]):
+        v = COLS[c]
+        if v & GOTO:
+            x, y = (v & 127, v >> 7 & 63)
+            continue
+        out += [(x, y + r) for r in range(TROWS) if v >> TROWS - 1 - r & 1]
+        x += 1
+    return out
 select()
+
+def _square(img, cx, cy, s, on):
+    if s <= 0:
+        return
+    x0, y0 = (cx - s // 2, cy - s // 2)
+    for i in range(s):
+        e = min(i, s - 1 - i)
+        ins = max(0, 2 - e) if s >= 12 else 1 if s >= 5 and e == 0 else 0
+        for y in range(y0 + ins, y0 + s - ins):
+            img[y][x0 + i] = on
+
+def side(k, f):
+    d = f - SQUARES[k][2]
+    return 0 if d < 0 else GROW[d] if d < len(GROW) else SIDE
+
+def frame(f):
+    img = [[0] * W for _ in range(H)]
+    for k, (cx, cy, _) in enumerate(SQUARES):
+        _square(img, cx, cy, side(k, f), 1)
+    d = f - PUNCH
+    if d >= 0:
+        _square(img, ACX, ACY, min(2 + 2 * d, HOLE), 0)
+        if d >= 4:
+            _square(img, ACX, ACY, CORE, 1)
+    if f >= TYPE:
+        for x, y in text_pixels(min((f - TYPE) // RATE + 1, len(ENDS))):
+            img[y][x] = 1
+    return img
+
+def frames():
+    return [frame(f) for f in range(NF)]
 
 def includes():
     consts = dict(NF=NF, SIDE=SIDE, NGROW=len(GROW), PUNCH=PUNCH, HOLE=HOLE, CORE=CORE, ACX=ACX, ACY=ACY, TYPE=TYPE, NLET=len(ENDS), TX0=TX0, TY0=TY0, TROWS=TROWS, RATE=RATE, NLINES=len(LINE_Y), HOLD=HOLD, TX1=TX1, TY1=TY1)

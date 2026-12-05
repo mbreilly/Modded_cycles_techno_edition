@@ -11,6 +11,7 @@ import machine_list
 DEV = HERE.parent / 'tweaks' / 'model-cycles_OS1.13'
 OUT = DEV / '26-acid.json'
 SRC = HERE / 'machines' / 'acid'
+TABLES = SRC / 'acid_tables.h'
 CFLAGS = ['-mcpu=54418', '-O2', '-malign-int', '-U_FORTIFY_SOURCE', '-ffreestanding', '-fno-builtin', '-fno-tree-loop-distribute-patterns', '-nostdlib', '-fno-pic', '-fno-common', '-ffunction-sections', '-fdata-sections', '-fomit-frame-pointer', '-Wall', '-Wextra', '-Werror']
 LINK = 'SECTIONS\n{{\n  .text {code:#x} : {{ *(.text.acid_update) *(.text.acid_render) *(.text*) }}\n  .rodata ALIGN(4) : {{ *(.rodata*) }}\n  .data ALIGN(4) : {{ *(.data*) }}\n  .bss {bss:#x} (NOLOAD) : {{ *(.bss*) *(COMMON) }}\n  /DISCARD/ : {{ *(.comment) *(.note*) *(.eh_frame*) }}\n}}\n'
 BSS_OFF = gm.BSS_OFF
