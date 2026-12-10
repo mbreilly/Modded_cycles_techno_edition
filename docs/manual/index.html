@@ -4,7 +4,7 @@
   @top-left { content: "MODDED CYCLES TECHNO EDITION · OWNER'S MANUAL"; font: 600 7pt Inter; letter-spacing: .12em; color: #8a8f96; }
   @top-right { content: string(chapter); font: 600 7pt Inter; letter-spacing: .12em; color: #8a8f96; text-transform: uppercase; }
   @bottom-right { content: counter(page); font: 600 8pt Inter; color: #2e363f; }
-  @bottom-left { content: "Modded Cycles Techno Edition 1.13 · Model:Cycles OS 1.13 · Twentieth edition, November 2026"; font: 400 7pt Inter; color: #a0a5ab; }
+  @bottom-left { content: "Modded Cycles Techno Edition 1.13 · Model:Cycles OS 1.13 · Twenty-first edition, December 2026"; font: 400 7pt Inter; color: #a0a5ab; }
 }
 @page cover { margin: 0; @top-left { content: none } @top-right { content: none } @bottom-right { content: none } @bottom-left { content: none } }
 @page toc { @top-right { content: "Contents"; } }
@@ -578,8 +578,9 @@ the same speeds, the same waves (Turing T3 … T16 included) and the same list o
 <li>Give LFO 2 its own destination, for example LFO 1 slow on COLOR and LFO 2 fast on Filter Cutoff. Both on the same
 destination add up.</li>
 <li>LFO 2 saves with the sound, the kit and the pattern, and takes p-locks: hold a trig and turn a knob on the LFO 2
-page. LFO 2 is stored next to LFO 1's MULT, WAVE, DEST and MODE, so a p-lock of an LFO 2 setting also keeps LFO 1's
-value of the same pair on that trig.</li>
+page. Each LFO locks only its own settings: a lock on the LFO 2 page leaves LFO 1 free on that trig, and the other way
+round; clearing a lock on one page keeps the other page's locks. A lock of LFO 2's MULT also locks its WAVE and DEST
+(they share storage).</li>
 <li>Sounds made before (or on the stock OS) load with LFO 2 off: no destination, depth 0. The stock OS ignores LFO 2
 and forgets it the next time the sound is saved there.</li>
 <li>MIDI: CC 111 Speed, 112 Multiplier, 113 Wave, 114 Destination, 115 Depth on the track's channel, both ways; the
