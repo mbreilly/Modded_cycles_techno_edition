@@ -1,5 +1,17 @@
 # Changelog
 
+## v1.23
+
+- **LFO 1 and LFO 2 p-lock separately.** Holding a trig and turning a knob on the LFO 2 page changed LFO 1's setting on
+  that trig instead, and any LFO p-lock also froze the other LFO's settings there. Now each LFO locks only its own
+  settings: a lock made on the LFO 2 page leaves LFO 1 free, and the other way round. Clearing a lock on one page keeps
+  the other page's locks. Live recording works the same way. P-locks saved with an earlier version still play as
+  before. Locking MULT on the LFO 2 page also locks LFO 2's WAVE and DEST on that trig (they share storage).
+- The boot screen shows "v1.23".
+
+Tested in emulation (the OS's own trig-hold and sequencer code); not flashed on hardware yet. Thanks to the user who
+reported it (issue #38).
+
 ## v1.22
 
 - **Fewer crashes while switching sounds during play.** The added machines run from a small fast memory, swapped in and
