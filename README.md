@@ -271,8 +271,9 @@ it changes: 0 = locked, 127 = fully random. 16 steps per LFO cycle, as fast as R
 trig.
 
 **LFO 2.** Press `LFO` twice: a big "2" on the left, and the LFO page now sets a second LFO for the track, with its
-own speed, multiplier, wave, destination and depth (FADE, Sph, MODE and Pol are shared with LFO 1). Saved with the
-sound, takes p-locks (each LFO locks only its own settings); CC 111–115. Both LFOs on one destination add up.
+own speed, multiplier, wave, destination and depth (FADE, Sph, MODE and Pol are shared with LFO 1; speed and depth
+move in whole steps only, without LFO 1's in-between values). Saved with the sound, takes p-locks (each LFO locks
+only its own settings); CC 111–115. Both LFOs on one destination add up.
 
 **Arpeggiator.** The retrig becomes an arpeggiator. `FUNC` + `RETRIG` adds five rows below Rte, Len and A.On:
 `Arp` (UP, DOWN, UPDN, RAND, PLAY = as played, OFF), `Oct` (1 to 4 octaves), `Chd` (a chord built on each note: OCT,
