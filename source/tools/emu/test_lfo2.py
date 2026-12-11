@@ -9,6 +9,8 @@ import sys
 import test_lfo_plus as L
 from test_lfo_plus import Rig, lfo, masks_schedule, s16, s32, A, D, OBJ, LFO_ST, RNG, STACK, EVT, VIEWOBJ
 import test_track_filter as TF
+from unicorn import UC_HOOK_CODE
+from unicorn import m68k_const as mk
 sys.path.insert(0, str(L.HERE.parent))
 import build
 import gen_lfo2 as G
@@ -367,6 +369,184 @@ def cost(base_img, img, rt, syms):
     blk = 108225
     o = out['origine']
     check(out['LFO 2 éteint'] - o < 40 and out['LFO 2 sur 6 pistes'] - o < 2000, f"instructions par bloc (appel des LFO) : origine {o}, LFO 2 éteint {out['LFO 2 éteint']} (+{out['LFO 2 éteint'] - o}), LFO 2 sur 6 pistes {out['LFO 2 sur 6 pistes']} (+{out['LFO 2 sur 6 pistes'] - o}, {100 * (out['LFO 2 sur 6 pistes'] - o) / blk:.2f} % d'un bloc)")
+PAT, PTRK = (2438987776, 2438988032)
+
+class Locks:
+
+    def __init__(self, u):
+        self.u, self.d, self.own_at_rec = (u, {}, [])
+        uc = u.uc
+        uc.mem_write(PTRK, bytes(64))
+        uc.mem_write(PTRK + 44, struct.pack('>I', PAT))
+        uc.mem_write(PTRK + 56, struct.pack('>I', 0))
+        for a, n in ((1074591846, 'app'), (1073802128, 'proj'), (1073816594, 'trk'), (1073803784, 'seq')):
+            u.hooks[a] = (n, 0)
+        u.hooks[1073795020] = ('ptrk', PTRK)
+        u.hooks[1073832962] = ('nsteps', 63)
+        u.hooks[1074266848] = ('new', 0)
+        u.hooks[1074266860] = ('delete', 0)
+        self.fn = {1073797674: self.read, 1073798862: self.write, 1073798380: self.clear, 1073791588: self.step}
+        uc.hook_add(UC_HOOK_CODE, self._hook)
+
+    def _hook(self, uc, addr, size, ud):
+        f = self.fn.get(addr)
+        if f is None:
+            return
+        sp = uc.reg_read(mk.UC_M68K_REG_A7)
+        args = struct.unpack('>5I', uc.mem_read(sp + 4, 20))
+        r = f(*args)
+        if r is None:
+            return
+        uc.reg_write(mk.UC_M68K_REG_D0, r & 4294967295)
+        uc.reg_write(mk.UC_M68K_REG_PC, struct.unpack('>I', uc.mem_read(sp, 4))[0])
+        uc.reg_write(mk.UC_M68K_REG_A7, sp + 4)
+
+    def step(self, this, id_, v, delta, _):
+        if id_ != 32:
+            return None
+        return max(0, min(32512, s32(v) + s32(delta)))
+
+    def read(self, pat, trk, step, k, _):
+        return s16(self.d.get((step, k), 65535))
+
+    def write(self, pat, trk, step, k, v):
+        self.d[step, k] = v & 65535
+        return 1
+
+    def clear(self, pat, trk, step, k, _):
+        self.d.pop((step, k), None)
+        return 1
+
+def locks(img, rt, syms):
+    u = TF.UI(img, rt[0] if rt else None)
+    L = Locks(u)
+    pg, own = (syms['page'], syms['own'])
+    LGET, LSET, LCLR, LSTEP = (1074778456, 1074778460, 1074778464, 1073784312)
+    check([u.u32(a) for a in (LGET, LSET, LCLR)] == [syms[n] for n in ('lfo2_lget', 'lfo2_lset', 'lfo2_lclr')], "vtable 0x400fd134 [36] [40] [44] (verrous d'un pas) -> lfo2_lget, lfo2_lset, lfo2_lclr")
+    l2 = dict(spd=48, mult=6, wave=3, dest=12, dep=80)
+    lo = enc(l2)
+    ws = {1: 24832, 2: 1280 | lo[2], 3: 16384, 4: 3584 | lo[4], 5: 768 | lo[5], 6: 8704, 7: 512 | lo[7], 8: 23040, 0: 1315}
+    res = []
+
+    def t(label, ok, *info):
+        res.append((label, bool(ok) and u.sp_ok and (not u.bad), *info))
+
+    def fresh():
+        obj(u, ws)
+        L.d.clear()
+
+    def page(n):
+        u.uc.mem_write(pg, bytes([n]))
+
+    def lget(id_, st=3):
+        return s32(u.call(u.u32(LGET), TF.OBJ, id_, st))
+
+    def knob(id_, delta, st=3):
+        if lget(id_, st) < 0:
+            v = u.call(u.u32(1074778448), TF.OBJ, id_)
+            u.call(u.u32(LSET), TF.OBJ, id_, v, st)
+        return u.call(LSTEP, TF.OBJ, id_, delta, st)
+
+    def hx(d):
+        return {k: hex(v) for k, v in sorted(d.items())}
+    fresh()
+    page(1)
+    knob(29, 5 << 8)
+    sp5 = enc(dict(l2, spd=53))[2]
+    t('A page 2 SPD +5', L.d == {(3, 2): 32768 | sp5} and lget(29) == 53 << 8, hx(L.d))
+    page(0)
+    t('A page 1 : MULT et SPD de LFO 1 sans verrou', lget(30) == -1 and lget(29) == -1, lget(30), lget(29))
+    knob(30, 2 << 8)
+    t('B page 1 MULT +2', L.d == {(3, 2): 1792 | sp5} and lget(30) == 1792, hx(L.d))
+    page(1)
+    t('B page 2 : SPD2 gardé', lget(29) == 53 << 8, lget(29))
+    knob(30, 3 << 8)
+    knob(33, 2 << 8)
+    knob(32, 1 << 8)
+    knob(36, -(16 << 8))
+    w = enc(dict(l2, spd=53, mult=9, wave=5, dest=13, dep=64))
+    t('C page 2 MULT2 WAVE2 DEST2 DEP2', L.d == {(3, 2): 1792 | w[2], (3, 4): 32768 | w[4], (3, 5): 32768 | w[5], (3, 7): 32768 | w[7]}, hx(L.d))
+    t('C page 2 : lecture', [lget(i) for i in (29, 30, 33, 32, 36)] == [x << 8 for x in (53, 9, 5, 13, 64)], [lget(i) for i in (29, 30, 33, 32, 36)])
+    page(0)
+    t('C page 1 : MULT verrouillé, WAVE DEST MODE non', [lget(i) for i in (30, 33, 32, 35)] == [1792, -1, -1, -1], [lget(i) for i in (30, 33, 32, 35)])
+    knob(32, 1 << 8, 7)
+    k4 = L.d.get((7, 4), 0)
+    page(1)
+    t('D page 1 DEST, autre pas', k4 == 3968 and lget(32, 7) == -1, hex(k4))
+    u.call(u.u32(LCLR), TF.OBJ, 29, 3)
+    t('E page 2 : SPD2 effacé, MULT de LFO 1 gardé', L.d.get((3, 2)) == 1920 and lget(29) == -1, hx(L.d))
+    page(0)
+    u.call(u.u32(LCLR), TF.OBJ, 30, 3)
+    t('E page 1 : MULT effacé -> plus de verrou k2', (3, 2) not in L.d and lget(30) == -1, hx(L.d))
+    page(1)
+    u.call(u.u32(LCLR), TF.OBJ, 30, 3)
+    t('E page 2 : MULT2 effacé (WAVE et DEST, octets bas)', set(L.d) == {(3, 7), (7, 4)} and lget(36) == 64 << 8, hx(L.d))
+    fresh()
+    knob(31, 1 << 8)
+    t("F page 2 : FADE comme l'original", L.d == {(3, 3): 16640}, hx(L.d))
+    for pg_, id_, want_own in ((1, 29, 127), (1, 33, 15), (1, 36, 127), (0, 30, 65280), (0, 32, 65280)):
+        fresh()
+        page(pg_)
+        seen = []
+        h = u.uc.hook_add(UC_HOOK_CODE, lambda uc, a, sz, d: seen.append(struct.unpack('>H', uc.mem_read(own, 2))[0]), begin=1073804472, end=1073804472)
+        u.hooks[1073804472] = ('rec', 0)
+        u.call(syms['lfo2_set'], TF.OBJ, id_, 2816, 0, 1)
+        u.uc.hook_del(h)
+        del u.hooks[1073804472]
+        t(f'G enregistrement page {pg_ + 1} id {id_:#x}', seen == [want_own] and struct.unpack('>H', u.uc.mem_read(own, 2))[0] == 0, seen)
+    for pre, own_v, val, k, want in ((None, 127, 1298, 2, 32786), (1844, 127, 1298, 2, 1810), (32853, 65280, 2322, 2, 2389), (None, 65280, 2322, 2, 2432), (None, 15, 838, 5, 32838), (2035, 15, 838, 5, 2038), (None, 127, 1298, 1, 1298), (None, 0, 1298, 2, 1298)):
+        fresh()
+        if pre is not None:
+            L.d[5, k] = pre
+        u.uc.mem_write(own, struct.pack('>H', own_v))
+        u.call(1073833066, PTRK, 5, k, val)
+        u.uc.mem_write(own, b'\x00\x00')
+        got = L.d.get((5, k))
+        t(f'G écriture k{k} own {own_v:#x} sur {pre and hex(pre)}', got == want, hex(got or 0), hex(want))
+    bad = [r for r in res if not r[1]]
+    for r in bad:
+        print('   ', r)
+    check(not bad, f'trig tenu : chaque LFO verrouille sa moitié du mot partagé (potard vt[48], lecture, effacement), enregistrement en direct ; {len(res)} cas')
+
+def halves(stock):
+    import mcengine as E
+    import seqrig as S
+    deps = ['track-filter-te' if TWEAK.name.endswith('-te.json') else 'track-filter-soft']
+    files = {json.loads(f.read_text(encoding='utf-8'))['id']: f for f in TWEAKS.glob('[0-9]*.json')}
+    tws = [json.loads(files[i].read_text(encoding='utf-8')) for i in deps]
+    tweak = json.loads(TWEAK.read_text(encoding='utf-8'))
+    pl, _ = build.build_payload(tws, stock, None)
+    base = bytes(build.apply_writes(stock, sorted(tws, key=lambda t: t['order']))[0]) + pl
+    img = bytes(build.apply_writes(stock, sorted(tws + [tweak], key=lambda t: t['order']))[0]) + pl
+    cases = [(2, 1298, [32853 - 65536, 1920, 1844, None], [1365, 1810, 1844, 1298]), (5, 1350, [1023, 33015 - 65536, None, 2578], [838, 1527, 1350, 2578]), (4, 3596, [32785 - 65536, 640, None, 771], [3601, 524, 3596, 771]), (7, 560, [32848 - 65536, 2432, None, 320], [592, 2352, 560, 320])]
+
+    def play(im, k, snd_w, lks):
+        r = S.Rig(E.Engine(im), 120)
+        t = 0
+        r.uc.mem_write(S.Rig.sound(t) + 20 + 2 * k, struct.pack('>H', snd_w))
+        r.param(t, k, snd_w)
+        for st, v in enumerate(lks):
+            r.set_step(t, st, vel=100, length=14, note=60)
+            if v is not None:
+                r.set_lock(t, st, k, v)
+        tgt = S.TARGETS + 14 + 66 * t + 2 * k
+        for st in range(len(lks)):
+            r.schedule_step(t, st, r.now + r.blk + 4 * st * r.blk)
+        seen = []
+        for _ in range(4 * len(lks) + 2):
+            r.block()
+            w = r.r16(tgt, False)
+            if not seen or seen[-1] != w:
+                seen.append(w)
+        return [w for w in seen]
+    res = []
+    for k, snd_w, lks, want in cases:
+        got = play(img, k, snd_w, lks)
+        org = play(base, k, snd_w, lks)
+        res.append((k, got == want or got[-len(want):] == want, [hex(x) for x in got], [hex(x) for x in org]))
+    for k, ok, got, org in res:
+        print(f'    k{k} : LFO 2 {got}, origine {org}')
+    check(all((r[1] for r in res)), "lecture : chaque demi-verrou ne remplace que sa moitié du mot (k2, k4, k5, k7), l'autre garde la valeur du son ; un trig sans verrou rend le son")
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -390,9 +570,9 @@ def main():
     img = bytes(build.apply_writes(stock, sorted(others + [tweak], key=lambda t: t['order']))[0]) + pl
     rt = L.payload_runtimes(others, stock, None)
     syms = {k: int(v, 16) for k, v in tweak['symbols'].items()}
-    only = {int(x) for x in args.only.split(',') if x} or set(range(1, 8))
+    only = {int(x) for x in args.only.split(',') if x} or set(range(1, 10))
     print(f"firmware : {', '.join((t['id'] for t in sorted(others + [tweak], key=lambda t: t['order'])))}")
-    steps = ((1, "LFO 2 éteint = l'origine", lambda: identity(base, img, rt, syms)), (2, 'LFO 2', lambda: audio(base, img, rt, syms)), (3, 'get / set', lambda: getset(img, rt, syms)), (4, 'son', lambda: sound(base, img, rt)), (5, 'p-locks', lambda: plocks(img, rt)), (6, 'page LFO', lambda: page(img, rt, syms)), (7, 'coût', lambda: cost(base, img, rt, syms)))
+    steps = ((1, "LFO 2 éteint = l'origine", lambda: identity(base, img, rt, syms)), (2, 'LFO 2', lambda: audio(base, img, rt, syms)), (3, 'get / set', lambda: getset(img, rt, syms)), (4, 'son', lambda: sound(base, img, rt)), (5, 'p-locks', lambda: plocks(img, rt)), (6, 'page LFO', lambda: page(img, rt, syms)), (7, 'coût', lambda: cost(base, img, rt, syms)), (8, 'verrous du trig tenu', lambda: locks(img, rt, syms)), (9, 'lecture des demi-verrous', lambda: halves(stock)))
     for n, name, fn in steps:
         if n in only:
             print(f'{n}. {name}', flush=True)

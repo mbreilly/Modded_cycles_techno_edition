@@ -7,7 +7,7 @@ should and leaves the rest of the OS alone.
     python3 source/test.py --cycles model-cycles_OS1.13.syx level_pan   # only the tests whose name contains this
     python3 source/test.py --list
 
-Needs Python 3.8+ and `pip install unicorn numpy`. Five tests also need the m68k objdump (binutils-m68k-linux-gnu
+Needs Python 3.8+ and `pip install -r source/requirements-dev.txt` (Unicorn, NumPy). Five tests also need the m68k objdump (binutils-m68k-linux-gnu
 on Debian/Ubuntu, or the m68k-elf binutils) to decode the CPU's EMAC instructions, and dx_bank a C compiler (cc); without
 them those tests are skipped, and said so.
 
@@ -107,7 +107,7 @@ def main():
     try:
         import unicorn, numpy  # noqa: F401
     except ImportError:
-        raise SystemExit("!! the tests need Unicorn and NumPy: pip install unicorn numpy")
+        raise SystemExit("!! the tests need Unicorn and NumPy: pip install -r source/requirements-dev.txt")
     sys.path.insert(0, str(HERE / "tools"))
     import os_file
     img = os_file.main_os_from_syx(str(syx))

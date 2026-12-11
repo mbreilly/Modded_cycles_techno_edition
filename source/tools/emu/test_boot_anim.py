@@ -168,6 +168,8 @@ def show(img):
     return '\n'.join((''.join(('#' if v else '.' for v in row)) for row in img))
 
 def save(frames, gif, png):
+    if not (gif or png):
+        return
     from PIL import Image
     on, off, scale = ((31, 36, 87), (178, 182, 226), 4)
 

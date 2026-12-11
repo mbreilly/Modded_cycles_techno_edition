@@ -410,11 +410,21 @@ Fixes and improvements are welcome as pull requests:
 Never commit a `.syx` or anything read from Elektron's firmware: the tests and the rebuild read the official OS from
 your own file, and the folders they write it to (`source/tweaks/`) are ignored by git.
 
+What each part needs:
+
+| Part | Needs |
+|---|---|
+| Patcher (`firmware/patch.py`) | Python 3.8+, nothing else |
+| Rebuild the patch files (`source/rebuild.py`) | Python 3.8+; the m68k cross toolchain (`gcc-m68k-linux-gnu`, `g++-m68k-linux-gnu` and `binutils-m68k-linux-gnu` on Debian/Ubuntu, or `m68k-elf-gcc`); a clone of [pichenettes/eurorack](https://github.com/pichenettes/eurorack) at commit 08460a6 with its `stmlib` submodule. See [`source/README.md`](source/README.md) |
+| Emulator tests (`source/test.py`) | Python 3.8+ and `pip install -r source/requirements-dev.txt` (Unicorn, NumPy); the m68k `objdump` (`binutils-m68k-linux-gnu`) for five tests, and a C compiler (`cc`) for `dx_bank` |
+| Plug-in (`plugin/`) | CMake 3.22+ and a C++ compiler (Xcode on macOS, Visual Studio 2022 on Windows); JUCE is downloaded by CMake. On Linux also `libasound2-dev libjack-jackd2-dev libfreetype6-dev libfontconfig1-dev libx11-dev libxcomposite-dev libxcursor-dev libxext-dev libxinerama-dev libxrandr-dev libxrender-dev libxi-dev libglu1-mesa-dev mesa-common-dev ninja-build` (as in `.github/workflows/build.yml`) |
+| Manual PDF (`docs/manual/manual.html`) | `pip install weasyprint` and the [Inter](https://rsms.me/inter/) font installed, or the layout changes; then `python3 tools/make_web_manual.py`. See [`docs/manual/README.md`](docs/manual/README.md) |
+
 ### Tests
 
 Every mod is tested in emulation: `source/tools/emu/` runs the Model:Cycles' own code, read from your official
 `model-cycles_OS1.13.syx`, in the [Unicorn](https://www.unicorn-engine.org/) CPU emulator, with and without the mod,
-and checks what changes and what must not. You need Python 3.8+ and `pip install unicorn numpy`; five of the tests
+and checks what changes and what must not. You need Python 3.8+ and `pip install -r source/requirements-dev.txt`; five of the tests
 also need the m68k `objdump` (`binutils-m68k-linux-gnu` on Debian/Ubuntu) and one a C compiler, and are skipped (and
 said so) without them:
 

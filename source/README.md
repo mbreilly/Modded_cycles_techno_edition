@@ -27,7 +27,8 @@ that came from elsewhere (Braids, Plaits, Open303, model909).
 
 Every mod is proven in emulation before it goes in the firmware: `tools/emu/` runs the Model:Cycles' own code, read
 from your `model-cycles_OS1.13.syx`, in [Unicorn](https://www.unicorn-engine.org/) (an m68k CPU emulator), with and
-without the mod, and checks what changes and what must not. You need Python 3.8+ and `pip install unicorn numpy`. Five
+without the mod, and checks what changes and what must not. You need Python 3.8+ and
+`pip install -r source/requirements-dev.txt` (Unicorn and NumPy). Five
 tests (`track_filter`, `cpu_monitor`, `lfo_polarity`, `lfo2`, `dx_bank`) also need the m68k `objdump`
 (`binutils-m68k-linux-gnu` on Debian/Ubuntu, or the `m68k-elf` binutils) to decode the EMAC instructions, and
 `dx_bank` a C compiler (`cc`); without them `test.py` skips those and says so.
