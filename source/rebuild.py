@@ -66,6 +66,8 @@ def main():
     img = os_file.main_os_from_syx(args.cycles)
     ref = pathlib.Path(args.ref)
     OUT.mkdir(parents=True, exist_ok=True)
+    if (OUT / ".shipped").exists():         # test.py had put the patcher's tweaks here
+        (OUT / ".shipped").unlink()
     shutil.copy2(ref / "device.json", OUT / "device.json")
     for p in sorted((HERE / "inputs").glob("*.json")):
         (OUT / p.name).write_text(json.dumps(unhash(json.loads(p.read_text(encoding="utf-8")), img), indent=1)

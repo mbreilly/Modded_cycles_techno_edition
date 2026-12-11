@@ -5,6 +5,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE / 'emu'))
 import gen_acid as ga
+import toolchain as gx
 import payload as gs
 import gov_asm
 import os_dsp

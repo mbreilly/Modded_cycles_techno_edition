@@ -1,0 +1,3 @@
+# Python packages for source/test.py (the emulator tests): pip install -r source/requirements-dev.txt
+unicorn>=2.0
+numpy

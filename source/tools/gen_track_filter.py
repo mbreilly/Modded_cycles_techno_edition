@@ -16,6 +16,7 @@ import sprites
 import os_file as T
 SRC = HERE / 'machines' / 'track_filter'
 OUT = HERE.parent / 'tweaks' / 'model-cycles_OS1.13' / '48-track-filter.json'
+OUT_SOFT = OUT.with_name('48-track-filter-soft.json')
 OUT_TE = OUT.with_name('48-track-filter-te.json')
 REL = False
 BASE = gx.BASE
@@ -31,6 +32,7 @@ HOOKS = ((1074108498, OS('59452:6:b80affb987093484'), 20153, 'tf_post', 'fonctio
 POINTERS = ((1074791848, 1073866772, 'tf_knob', 'vtable de ParameterPageView, slot 124 : descripteur sous un potard'), (1074117016, 1074851404, 'tf_ptab', 'sauvegarde des p-locks du pattern (0x4005b95c) : lea table k -> index,a5'), (1074117322, 1074851404, 'tf_ptab', "mise à jour d'un p-lock (0x4005ba90) : lea table k -> index,a1"))
 DESC, DSTRIDE = (1074846944, 56)
 AMP = 1074960514
+DESCRIPTORS = ((28, 16384, 4915199, 148, 72, 'tf_s_cut', 'tf_s_freq'), (29, 0, 4718591, 149, 73, 'tf_s_res', 'tf_s_reso'), (30, 16384, 4294967295, 4294967295, 74, 'tf_s_env', 'tf_s_fenv'), (31, 16384, 4294967295, 4294967295, 75, 'tf_s_dec', 'tf_s_fdec'))
 CONFLICTS = ['model-tg', 'model-tg-st']
 SYMBOLS = ('tf_post', 'tf_knob', 'tf_objs', 'tf_fmt_cut', 'tf_boot', 'tf_load', 'tf_save2', 'tf_save1', 'tf_conv', 'tf_ptab', 'tf_kst', 'tf_cst', 'tf_trig')
 SOFT_SYMBOLS = ('ins_track', 'ins_store', 'ins_st', 'ins_fmt_type', 'att_track', 'att_st', 'att_get', 'att_set')
