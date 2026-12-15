@@ -1,0 +1,60 @@
+{
+ "id": "latching-mute",
+ "order": 1,
+ "name": "Latching track mute",
+ "description": [
+  "Hold TRK and tap FUNC: the mute mode latches and the FUNC key lights up.",
+  "A short tap on FUNC alone leaves the mode.",
+  "No FUNC combination drops it any more, including holding FUNC to turn the encoders fast.",
+  "TRK, RETRIG and PATTERN bank select keep working while the mode is latched."
+ ],
+ "device": "Model:Cycles",
+ "os": "1.13",
+ "section": 3,
+ "writes": [
+  {
+   "off": 143265,
+   "old_len": 1,
+   "old_sha256": "04d6c0c946716aac894fc1653383543a91faab601302cf011607c82f06304651",
+   "new": "f9"
+  },
+  {
+   "off": 143267,
+   "old_len": 3,
+   "old_sha256": "f6a95b72ed0cfb7ed8f0f06d44b2c35be6cc300cc3273dc656ef4e646474c440",
+   "new": "1486c6"
+  },
+  {
+   "off": 143642,
+   "old_len": 8,
+   "old_sha256": "4acd7c9697a37a9cff865c775a2c084a98eb2638bb2f864c9a776fa1d93f8ef1",
+   "new": "4ef9401483284e71"
+  },
+  {
+   "off": 1050693,
+   "old_len": 3,
+   "old_sha256": "698e3921142914c6e80bd621cd14414ac19e8a801de7ffb62d834e6c8157b706",
+   "new": "148744"
+  },
+  {
+   "off": 1343272,
+   "old": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+   "new": "4eb9400cf9a82f004eb94006bb18588f4a00664e487800014eb94007faf4588f4a806630487800024eb94007faf4588f4a80662e487800034eb94007faf4588f4a80661e487800044eb94007faf4588f4a80660e2f024eb9400740ca4ef9400235224ef94002357e"
+  },
+  {
+   "off": 1344098,
+   "old": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+   "new": "2f0a2f02242f0010246f000c2f024eb94007240c588f7201b280662e2f024eb940072470588f4a0067324eb9401486fc4a8066284e714e714e7120522f0a206800284e90588f420060142f4200102f4a000c241f245f4ef940075f3c7001241f245f4e754879404a8cb848780002487800184eb9400cfaf42f004eb940005f864fef0010201200800100000024804eb9400cfaf44ef9400233a61039401487ed671c1039401487ec6624203940a78e2890b9401487e00c80000004006410487800024eb94007faf4588f4a80670a700113c0401487ed4e754239401487ed70004e752f02242f000c2f024eb94007240c588f7201b0816700003a1039401487ed670000522f024eb9400724a0588f4a0067000042487800014eb94007faf4588f4a8067000030700113c0401487ec600000242f024eb9400724a0588f4a00670000144239401487ec203940a78e2823c0401487e0241f4ef940148662"
+  },
+  {
+   "off": 1344480,
+   "old": "ffffffff",
+   "new": "00000000"
+  },
+  {
+   "off": 1344492,
+   "old": "ffff",
+   "new": "0000"
+  }
+ ]
+}

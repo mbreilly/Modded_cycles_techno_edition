@@ -4,7 +4,7 @@
   @top-left { content: "MODDED CYCLES TECHNO EDITION · OWNER'S MANUAL"; font: 600 7pt Inter; letter-spacing: .12em; color: #8a8f96; }
   @top-right { content: string(chapter); font: 600 7pt Inter; letter-spacing: .12em; color: #8a8f96; text-transform: uppercase; }
   @bottom-right { content: counter(page); font: 600 8pt Inter; color: #2e363f; }
-  @bottom-left { content: "Modded Cycles Techno Edition 1.13 · Model:Cycles OS 1.13 · Twenty-first edition, December 2026"; font: 400 7pt Inter; color: #a0a5ab; }
+  @bottom-left { content: "Modded Cycles Techno Edition 1.13 · Model:Cycles OS 1.13 · Twenty-second edition, December 2026"; font: 400 7pt Inter; color: #a0a5ab; }
 }
 @page cover { margin: 0; @top-left { content: none } @top-right { content: none } @bottom-right { content: none } @bottom-left { content: none } }
 @page toc { @top-right { content: "Contents"; } }
@@ -183,6 +183,7 @@ table.mlist { page-break-inside: avoid; }
     <li class="s"><a href="#c3-browser">The sound browser</a></li>
     <li class="s"><a href="#c3-lp">Level and pan as numbers</a></li>
     <li class="s"><a href="#c3-tp">Trig preview</a></li>
+    <li class="s"><a href="#c3-mute">Latching mute</a></li>
     <li class="s"><a href="#c3-boot">Boot animation</a></li>
     <li class="s"><a href="#c3-lfo">LFO polarity</a></li>
     <li class="s"><a href="#c3-turing">Turing Machine LFO</a></li>
@@ -437,6 +438,7 @@ added machine.</p>
 <tr><td>SETTINGS › Mods › CPU Lim</td><td class="w">Settings</td><td>The limit for greying out machines: 80 % (default), 85, 90, 95, OFF, 60 … 75.</td></tr>
 <tr><td>SETTINGS › Device › Transfer</td><td class="w">Settings</td><td>CYC (normal) or SMP (Elektron Transfer sees a Model:Samples, to send samples). Back to CYC at each power-on.</td></tr>
 <tr><td>SETTINGS › Device › CPU</td><td class="w">Settings</td><td>Opens the CPU monitor. Turn LEVEL/DATA right for each track's share, left to go back.</td></tr>
+<tr><td>Hold <span class="key">TRK</span>, tap <span class="key">FUNC</span></td><td class="w">Any track</td><td>Latching mute: mute mode stays on (FUNC lit); T1…T6 mute and unmute. A short tap on FUNC leaves it.</td></tr>
 <tr><td>Hold trig + <span class="key">PAGE</span></td><td class="w">Sequencer stopped or paused</td><td>Trig preview: that step plays; the page does not turn.</td></tr>
 <tr><td>Hold <span class="key">FUNC</span> at power-on, then <span class="key">TRIG 4</span></td><td class="w">Startup</td><td>Startup menu, OS UPGRADE over MIDI IN (recovery).</td></tr>
 </tbody></table>
@@ -522,6 +524,14 @@ MIDI or by loading a project show nothing.</p>
 own note, length, p-locks and sound lock, so you can check a step without starting the pattern. The page does not turn
 and the trig stays. It plays whatever the trig condition or probability, and also on a muted track. While the sequencer
 runs, PAGE turns the page as on the stock OS. (Trig preview is drumkilla's mod, MIT licence, since 1.6.3.)</p>
+
+<h2 id="c3-mute">Latching mute</h2>
+<p>On the stock OS you mute a track by holding <span class="key">FUNC</span> and pressing its track button. To stay in
+mute mode without holding anything, hold <span class="key">TRK</span> and tap <span class="key">FUNC</span>: the FUNC key
+stays lit, and each press of <span class="key">T1</span>…<span class="key">T6</span> mutes or unmutes that track. A short tap
+on <span class="key">FUNC</span> on its own leaves mute mode. Holding FUNC to turn a knob faster, or FUNC with another
+button, does not leave it. Holding FUNC and pressing a track button still works as on the stock OS. A drone on GATE
+(ATMOS) goes quiet when its track is muted this way too. (Latching mute is drumkilla's mod, MIT licence, since 1.24.)</p>
 
 <h2 id="c3-boot">Boot animation</h2>
 <p>At power-on the screen shows the logo (four rounded squares popping in), then “modded cycles” and “techno edition”
@@ -1469,7 +1479,7 @@ model909 by DMDaudio (MIT) for 909BD and the 909's toms, rim, clap and snare. BI
 voices, the 909 hats and cymbals, the 606 (after Matthew Fecher's analysis), GROWL, ATMOS (plate after Jon Dattorro's
 published figure), EMPTY, RAT (a model of the published ProCo RAT circuit) and the sampler machines are this project's
 own code. Sample transfer, the CPU measurement and the delay and reverb rest after Model-TG by TinyGregAudio (MIT);
-6-channel USB after ms-multi-output by Scott Metoyer (MIT); Model:Samples packing from Modded-Cycles (original flasher by RDS (AIM), integrated by DaftMaple); scrolling names, trig preview and the mtlib toolkit by drumkilla (MIT),
+6-channel USB after ms-multi-output by Scott Metoyer (MIT); Model:Samples packing from Modded-Cycles (original flasher by RDS (AIM), integrated by DaftMaple); scrolling names, trig preview, latching mute and the mtlib toolkit by drumkilla (MIT),
 after Marcel Bierling's elektron-firmware-tool (MIT); level and pan numbers after a mod by djd_oz. The plug-in is built
 with JUCE and licensed under the AGPL-3.0; everything else is MIT. Full licence texts are in the repository.</p>
 <p class="small">Elektron, Model:Cycles, Model:Samples, Overbridge and Elektron Transfer are trademarks of Elektron Music
