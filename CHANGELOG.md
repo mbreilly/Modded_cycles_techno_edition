@@ -1,5 +1,17 @@
 # Changelog
 
+## v1.24
+
+- **Latching mute.** Hold `TRK` and tap `FUNC`: mute mode stays on (the `FUNC` key stays lit), and `T1` … `T6` mute
+  and unmute tracks without holding `FUNC`. A short tap on `FUNC` leaves it; holding `FUNC` to turn knobs faster, or
+  `FUNC` with another button, does not. `FUNC` + track still works as on the stock OS. This is drumkilla's latching
+  mute tweak (MIT), unchanged.
+- The boot screen shows "v1.24".
+
+Tested in emulation (the OS's own key handler for mute mode, with every other mod of this release); drumkilla tested
+the tweak on hardware with the stock OS, but this build is not flashed on hardware yet. Thanks to the user who asked
+for it.
+
 ## v1.23
 
 - **LFO 1 and LFO 2 p-lock separately.** Holding a trig and turning a knob on the LFO 2 page changed LFO 1's setting on
