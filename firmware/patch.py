@@ -29,8 +29,8 @@ sys.path.insert(0, str(HERE / "tools"))
 import for_samples  # noqa: E402
 
 VERSION = "v1.24"   # this release; also shown on the boot screen and in the web builder
-MODS = ['rel-macro-acid-t9-t8-ubsaw-606-909-smp-gran-wave-rumbl-vacf-metl2-xmod-dx-growl-atmos-empty-bias-707-midi', 'browser-scroll', 'trig-preview', 'boot-anim-te', 'multiline-browser', 'level-pan-values', 'mod-settings', 'cpu-monitor', 'track-filter-te', 'usb-recover', 'lfo-polarity', 'sidechain', 'track-select', 'sidechain-project', 'machine-click', 'midi-dump', 'lfo2-te']
-EXPECT_MAIN_OS = "cee14300ee032101da94f1b89f71341d11d3b73d5289391bbf84db0f44caf552"
+MODS = ['rel-macro-acid-t9-t8-ubsaw-606-909-smp-gran-wave-rumbl-vacf-metl2-xmod-dx-growl-atmos-empty-bias-707-midi', 'latching-mute', 'browser-scroll', 'trig-preview', 'boot-anim-te', 'multiline-browser', 'level-pan-values', 'mod-settings', 'cpu-monitor', 'track-filter-te', 'usb-recover', 'lfo-polarity', 'sidechain', 'track-select', 'sidechain-project', 'machine-click', 'midi-dump', 'lfo2-te']
+EXPECT_MAIN_OS = "2ad1520927af92bf2484251321abe07e450fb82bf773e6558bf80c80e2aab956"
 OUTPUT = {"cycles": "modded-cycles-techno-edition", "samples": "modded-cycles-techno-edition_model-samples"}
 
 

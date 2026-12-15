@@ -294,6 +294,10 @@ track level (and pan, with `FUNC`) as numbers.
 **Trig preview.** With the sequencer stopped or paused, hold a trig and press `PAGE` to hear that step; the page
 does not turn.
 
+**Latching mute.** Hold `TRK` and tap `FUNC`: mute mode stays on (the `FUNC` key stays lit) and `T1` … `T6` mute and
+unmute tracks without holding anything. A short tap on `FUNC` leaves it; holding `FUNC` to turn knobs faster does not.
+`FUNC` + track works as on the stock OS.
+
 ## Samples
 
 SAMPLER, GRANULAR and WAVETABLE play your own WAV files.
@@ -448,7 +452,7 @@ Built on the work of:
 - **[18nelli18/Modded-Cycles](https://github.com/18nelli18/Modded-Cycles)** (MIT): the build toolchain, the
   per-track filter, the machine list, MACRO and ACID ports, and much of the reverse engineering.
 - **[drumkilla/elektron-model-tweaks](https://github.com/drumkilla/elektron-model-tweaks)** (MIT): scrolling names,
-  trig preview and the `mtlib` firmware toolkit.
+  trig preview, latching mute and the `mtlib` firmware toolkit.
 - **Marcel Bierling, [elektron-firmware-tool](https://github.com/mischa85/elektron-firmware-tool)** (MIT): the
   firmware container format.
 - **[scottmetoyer/ms-multi-output](https://github.com/scottmetoyer/ms-multi-output)** (MIT): the original 6-channel

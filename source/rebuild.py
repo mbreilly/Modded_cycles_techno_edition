@@ -24,7 +24,7 @@ TOOLS = HERE / "tools"
 OUT = HERE / "tweaks" / "model-cycles_OS1.13"
 REF = HERE.parent / "firmware" / "tweaks" / "model-cycles_OS1.13"
 RUNS = [('gen_mod_settings', (), '12-mod-settings.json'), ('gen_sidechain', (), '63-sidechain.json'), ('gen_track_select', (), '64-track-select.json'), ('gen_sc_project', (), '65-sidechain-project.json'), ('gen_machine_click', (), '66-machine-click.json'), ('gen_lfo_polarity', (), '67-lfo-polarity.json'), ('gen_cpu_monitor', (), '61-cpu-monitor.json'), ('gen_midi_dump', (), '68-midi-dump.json'), ('gen_track_filter', ('--soft', '--release'), '48-track-filter-te.json'), ('gen_lfo2', ('--release',), '69-lfo2-te.json'), ('gen_boot_anim', ('--variant', 'te'), '43-boot-anim-te.json'), ('gen_multiline_browser', (), '44-multiline-browser.json'), ('gen_level_pan', (), '46-level-pan-values.json'), ('gen_usb_recover', (), '96-usb-recover.json'), ('gen_machines', ('--own', '--release'), '24-rel-*.json')]
-DATA = ['trig-preview', 'browser-scroll']
+DATA = ['latching-mute', 'trig-preview', 'browser-scroll']
 sys.path.insert(0, str(TOOLS))
 
 

@@ -2,6 +2,10 @@
 
 ## v1.24
 
+- **Latching mute.** Hold `TRK` and tap `FUNC`: mute mode stays on (the `FUNC` key stays lit), and `T1` … `T6` mute
+  and unmute tracks without holding `FUNC`. A short tap on `FUNC` leaves it; holding `FUNC` to turn knobs faster, or
+  `FUNC` with another button, does not. `FUNC` + track still works as on the stock OS. This is drumkilla's latching
+  mute tweak (MIT), unchanged.
 - **Sample-locked steps follow the track's knobs.** A step with a sample lock kept the track's settings from the moment
   you made the lock: turning LEVEL, PITCH, the filter or any other track knob afterwards changed only the other steps,
   so each locked step had to be p-locked by hand. Now a sample-locked step plays the track's sound as it is now, with
@@ -9,8 +13,12 @@
   Locking a preset (a sound lock on another machine) still plays that preset as it was saved.
 - The boot screen shows "v1.24".
 
-Tested in emulation (the OS's own sequencer and voice code); not flashed on hardware yet. Thanks to the user who
-reported it.
+Tested in emulation (the OS's own key handler for mute mode, with every other mod of this release); drumkilla tested
+the tweak on hardware with the stock OS, but this build is not flashed on hardware yet. Thanks to the user who asked
+for it.
+
+Sample locks: tested in emulation (the OS's own sequencer and voice code); not flashed on hardware yet. Thanks to the
+user who reported it.
 
 ## v1.23
 
