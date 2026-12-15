@@ -314,6 +314,7 @@ On SAMPLER, hold a trig and turn COLOR (Start) or SHAPE (End): the waveform show
 
 **Sample locks.** Each step can play its own sample: hold the trig, press `FUNC` + `MACHINES` and open a sample file.
 That step plays it, the other steps keep the track's sample, and the step's p-locks (Start, Pitch…) apply to it.
+The locked step follows the track's knobs (level, pitch, filter…) like the other steps: only the sample changes.
 Locked samples share about 23 MB (about 4 minutes of mono sound); when it is full, samples the pattern no longer uses
 are dropped first, otherwise the window says `Lock memory full`. To undo a lock, hold the trig and open the track's own
 sample again.

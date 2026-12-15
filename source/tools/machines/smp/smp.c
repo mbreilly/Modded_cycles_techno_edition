@@ -140,15 +140,40 @@ volatile u32 smp_lk_dirty = 1;                       /* a lock names a sample no
 const struct slot *smp_lk_on[6];                /* the note playing on track t plays this locked sample */
 u32 tok_of(const char *snd);
 
+/* Sample locks follow the track (15/12/2026, notes/131 §5): a step locked to a sample sound plays the TRACK's sound
+ * (its knobs now, the step's p-locks on top), only the sample changes, as on the Digitakt. The event loop's hook
+ * smp_lkev (0x400590b4) calls this to choose the note's sound: the preview sound (+48), else the sequencer's lock
+ * (+44), else the track's. A lock to a "SMP" + hash sound of a sample machine, on a track whose machine is one too,
+ * plays the track's sound and notes the sample in smp_lk_tok[t]; any other lock (a preset) stays a sound lock. */
+volatile u32 smp_lk_tok[6];                          /* sample of the last note's sample lock, 0 = none */
+u32 smp_lk_ev(s32 t, u32 pv, u32 lock, u32 track);
+u32 smp_lk_ev(s32 t, u32 pv, u32 lock, u32 track)
+{
+	u32 h = 0, r = pv ? pv : (lock ? lock : track);
+	if ((u32)t < 6) {
+		if (!pv && lock && lock != track && IS_SMP(((const u8 *)lock)[38]) && IS_SMP(((const u8 *)track)[38])
+		    && (h = tok_of((const char *)lock)) != 0)
+			r = track;
+		smp_lk_tok[t] = h;
+	}
+	return r;
+}
+
 static const struct slot *lk_find(s32 t)
 {
-	u32 p = CUR_SNDS[t], h;
+	u32 p = CUR_SNDS[t], h = smp_lk_tok[t];
 	const char *snd = (const char *)p;
 	s32 i;
+	if (h) {                                         /* a sample lock on the track's own sound (smp_lk_ev) */
+		if (h == smp_slot[t].hash)
+			return 0;
+		goto look;
+	}
 	if (p < 0x40000000u || p >= 0x48000000u || p == CUR_KIT + 28 + 100 * (u32)t || p == AUD_KIT + 28 + 100 * (u32)t)
 		return 0;                                    /* no sound, or the track's own: no lock */
 	if (!IS_SMP((u8)snd[38]) || !(h = tok_of(snd)) || h == smp_slot[t].hash)
 		return 0;                                    /* not a sample lock, or the track's own sample */
+look:
 	for (i = 0; i < 6; i++)                          /* in another track's slot */
 		if (smp_slot[i].hash == h && smp_slot[i].n > 0)
 			return &smp_slot[i];

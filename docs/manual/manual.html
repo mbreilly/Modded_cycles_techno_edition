@@ -4,7 +4,7 @@
   @top-left { content: "MODDED CYCLES TECHNO EDITION · OWNER'S MANUAL"; font: 600 7pt Inter; letter-spacing: .12em; color: #8a8f96; }
   @top-right { content: string(chapter); font: 600 7pt Inter; letter-spacing: .12em; color: #8a8f96; text-transform: uppercase; }
   @bottom-right { content: counter(page); font: 600 8pt Inter; color: #2e363f; }
-  @bottom-left { content: "Modded Cycles Techno Edition 1.13 · Model:Cycles OS 1.13 · Twenty-first edition, December 2026"; font: 400 7pt Inter; color: #a0a5ab; }
+  @bottom-left { content: "Modded Cycles Techno Edition 1.13 · Model:Cycles OS 1.13 · Twenty-second edition, December 2026"; font: 400 7pt Inter; color: #a0a5ab; }
 }
 @page cover { margin: 0; @top-left { content: none } @top-right { content: none } @bottom-right { content: none } @bottom-left { content: none } }
 @page toc { @top-right { content: "Contents"; } }
@@ -925,7 +925,7 @@ in the sound browser.</p>
 <p>Each step of a SAMPLER, GRANULAR or WAVETABLE track can play its own sample, like a sound lock on the stock Cycles. Hold the trig, press <span class="key">FUNC</span> + <span class="key">MACHINES</span>, and open a sample file the way you load one (keep holding the trig). That step now plays the new sample; the other steps keep the track's sample. The step's trig turns into a locked trig.</p>
 <ul>
 <li><b>P-locks still work.</b> Lock Start, End, Pitch, Mode and the rest on that step: they apply to the locked sample.</li>
-<li><b>The sound is copied when you lock.</b> The step keeps the track's sound as it was at that moment (filter, envelope, effects) with the new sample. Turning the track's knobs later does not change locked steps, as with any sound lock; lock the step again to take the new settings.</li>
+<li><b>Locked steps follow the track.</b> A locked step plays the track's sound as it is now, with only the sample changed: turn LEVEL, PITCH, the filter or any other knob of the track and the locked steps follow, like the others. P-locks on the step still win over the track's knobs. (Before v1.24 the step kept the settings from the moment you locked it.) If the track is changed to a machine without samples, its locked steps play the sound saved with the lock.</li>
 <li><b>Memory.</b> Locked samples share about 23 MB (about 4 minutes of mono sound) on top of the six tracks' own samples. A sample already loaded on a track is not stored twice. When the memory is full, samples the playing pattern no longer uses are dropped first; if every one is still in use, the window says <i>Lock memory full</i> and nothing is locked. Use shorter samples, or remove locks you no longer need.</li>
 <li><b>After loading a project or changing pattern</b> the Cycles reads the locked samples in the background. Until a sample is read, its step plays the track's sample (usually only the first time round).</li>
 <li>To undo a lock, hold the trig and open the track's own sample again, or remove the trig and enter it again.</li>
