@@ -26,6 +26,9 @@
  *     du trig tenu) -> jsr smp_lkstore : en échec, smp_lk_make (smp.c) met le sample en mémoire et fait enregistrer
  *     une copie du son de la piste nommée « SMP » + empreinte ;
  *   - 0x400a6828 : pea « Error loading\npreset » (la fenêtre d'échec de ce chemin) -> pea smp_lkmsg.
+ *   - 0x400590b4 : movea.l 48(a2),a5 ; tst.l a5 ; bne.s (le son de la note dans la boucle des événements) -> jsr
+ *     smp_lkev ; bra.s 0x400590ce : un pas verrouillé sur un sample joue le son de la piste, seul le sample change
+ *     (15/12/2026, notes/131 §5).
  * Plus smp_tick_vec, juste avant st_cfg (smp_transfer.S) : le moniteur de charge (cm_led) y trouve smp_tick.
  *
  * Repris de Model-TG (TinyGregAudio, MIT, commit 70b39dd, src/model_tg.s : getentry_hook, preset_fail_hook), le code
@@ -44,6 +47,7 @@
  *   IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE. */
 
 	.globl	smp_getentry, smp_parse, smp_bmark, smp_entry_hash, smp_pvparse, smp_pvnote, smp_pvev, smp_lkstore
+	.globl	smp_lkev
 	.text
 
 /* getEntry, puis : un handle valable {id, empreinte, taille, ...} -> smp_sel_hash. d0 (le handle) et a0 rendus. */
@@ -224,6 +228,25 @@ smp_pvev:
 	lea	smp_pv_tok, %a0
 	move.l	%d0, (%a0, %d2.l*4)
 9:	rts
+
+/* 0x400590b4, boucle des événements de l'interruption audio, pour chaque note (a2 = l'événement, d2 = la piste,
+ * a1 = *0x800017e4, le kit côté audio) : jsr smp_lkev ; bra.s 0x400590ce. Remplace le choix d'origine du son de la
+ * note (+48 écoute, sinon +44 verrou du séquenceur, sinon le son de la piste, kit + 28 + 100 × piste) par
+ * smp_lk_ev(piste, +48, +44, son de la piste) (C) : le même choix, sauf qu'un verrou de sample (son « SMP » +
+ * empreinte d'une machine à samples, sur une piste à samples) rend le son de la piste et note le sample dans
+ * smp_lk_tok. a5 = le son rendu. d0, d1, a0, a1 libres (réécrits après 0x400590ce avant d'être lus). */
+smp_lkev:
+	movea.l	0x800017e4, %a1		/* le kit côté audio (déjà dans a1, relu) */
+	moveq	#100, %d0
+	muls.l	%d2, %d0
+	pea	28(%a1, %d0.l)			/* le son de la piste */
+	move.l	44(%a2), -(%sp)			/* verrou du séquenceur */
+	move.l	48(%a2), -(%sp)			/* son d'écoute */
+	move.l	%d2, -(%sp)
+	jsr	smp_lk_ev
+	lea	16(%sp), %sp
+	movea.l	%d0, %a5
+	rts
 
 /* 0x400a6816, chemin du trig tenu du navigateur (sound lock) : a0 = l'objet de browser + 628, arguments (pool, son,
  * case) ; rend 0 si enregistré. Repris de pool_store_hook de Model-TG (MIT, voir plus haut) : l'enregistrement
